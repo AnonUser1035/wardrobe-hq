@@ -179,10 +179,8 @@ code {
   justify-content: space-between;
   gap: 8px;
   padding: calc(10px + var(--safe-top)) 16px 10px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: saturate(160%) blur(12px);
-  -webkit-backdrop-filter: saturate(160%) blur(12px);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
 }
 .top-actions {
   display: flex;
@@ -221,9 +219,7 @@ code {
   justify-content: center;
   gap: 0;
   padding: 6px 8px calc(6px + var(--safe-bottom));
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: saturate(160%) blur(14px);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  background: var(--surface);
   border-top: 1px solid var(--border);
 }
 .tab {
