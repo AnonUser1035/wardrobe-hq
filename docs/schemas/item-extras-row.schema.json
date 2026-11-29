@@ -1,0 +1,90 @@
+{
+  "$id": "wardrobe-hq/item-extras-row.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "item_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._#-]*$"
+    },
+    "stock_mode": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "single",
+            "group"
+          ]
+        },
+        {
+          "type": "string",
+          "const": ""
+        }
+      ]
+    },
+    "quantity": {
+      "description": "positive integer; blank means unknown",
+      "type": "string"
+    },
+    "after_wear": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "dirty",
+            "reusable",
+            "unchanged"
+          ]
+        },
+        {
+          "type": "string",
+          "const": ""
+        }
+      ]
+    },
+    "slot": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom",
+            "layer",
+            "footwear",
+            "socks",
+            "belt",
+            "accessory"
+          ]
+        },
+        {
+          "type": "string",
+          "const": ""
+        }
+      ]
+    },
+    "art_type": {
+      "type": "string"
+    },
+    "art_color": {
+      "type": "string"
+    },
+    "photo_ref": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "updated_at_utc": {
+      "type": "string"
+    },
+    "updated_by": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "item_id"
+  ],
+  "description": "Item Extras tab row"
+}

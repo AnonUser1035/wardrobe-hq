@@ -1,0 +1,32 @@
+{
+  "$id": "wardrobe-hq/settings-row.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "value_json": {
+      "type": "string",
+      "description": "JSON text"
+    },
+    "updated_at_utc": {
+      "type": "string"
+    },
+    "updated_by": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "key",
+    "value_json"
+  ],
+  "description": "Settings tab row"
+}

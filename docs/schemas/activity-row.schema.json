@@ -1,0 +1,117 @@
+{
+  "$id": "wardrobe-hq/activity-row.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1"
+    },
+    "recorded_at_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?Z$"
+    },
+    "occurred_at_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?Z$"
+    },
+    "local_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "IANA timezone, e.g. America/New_York"
+    },
+    "actor": {
+      "type": "string",
+      "enum": [
+        "app",
+        "chatgpt",
+        "operator"
+      ]
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "availability_set",
+        "worn",
+        "washed",
+        "combination_disliked",
+        "combination_recent",
+        "item_edited",
+        "setting_changed",
+        "undo"
+      ]
+    },
+    "item_id": {
+      "type": "string"
+    },
+    "quantity": {
+      "description": "positive integer, grouped items only",
+      "type": "string"
+    },
+    "availability_after": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "available",
+            "reusable",
+            "dirty",
+            "unknown"
+          ]
+        },
+        {
+          "type": "string",
+          "const": ""
+        }
+      ]
+    },
+    "expected_event_id": {
+      "type": "string"
+    },
+    "outfit_items": {
+      "description": "sorted, comma-separated item IDs",
+      "type": "string"
+    },
+    "outfit_ref": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "reverses_operation_id": {
+      "type": "string"
+    },
+    "payload": {
+      "description": "JSON text, max 2000 characters",
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "operation_id",
+    "schema_version",
+    "recorded_at_utc",
+    "occurred_at_utc",
+    "local_date",
+    "timezone",
+    "actor",
+    "event_type"
+  ],
+  "description": "Activity tab row (append-only)"
+}

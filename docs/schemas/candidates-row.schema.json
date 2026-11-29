@@ -1,0 +1,52 @@
+{
+  "$id": "wardrobe-hq/candidates-row.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "outfit_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batch_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "style_bucket": {
+      "type": "string",
+      "enum": [
+        "Safe",
+        "Styled",
+        "Wildcard"
+      ]
+    },
+    "rank": {
+      "type": "string",
+      "description": "positive integer"
+    },
+    "item_ids": {
+      "type": "string",
+      "minLength": 1,
+      "description": "comma-separated permanent item IDs"
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "substitutions_json": {
+      "description": "JSON: [{\"replace\":\"ID\",\"with\":[\"ID\"],\"note\":\"…\"}]",
+      "type": "string"
+    },
+    "gaps": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "outfit_id",
+    "batch_id",
+    "style_bucket",
+    "rank",
+    "item_ids",
+    "rationale"
+  ],
+  "description": "Candidates tab row"
+}

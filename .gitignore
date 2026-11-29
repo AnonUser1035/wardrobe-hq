@@ -1,0 +1,21 @@
+# Personal data never leaves this machine. Keep these first.
+private/
+*.xlsx
+*.xls
+*.csv
+service-account*.json
+*-key.json
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# Build and tooling
+node_modules/
+dist/
+.wrangler/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store

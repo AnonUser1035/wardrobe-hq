@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run schemas:check
+      - name: Build (placeholder config)
+        run: npm run build:web
+        env:
+          VITE_API_BASE: https://api.invalid
+          VITE_GOOGLE_CLIENT_ID: placeholder.apps.googleusercontent.com
+      - run: npm run check:public

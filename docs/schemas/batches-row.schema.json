@@ -1,0 +1,65 @@
+{
+  "$id": "wardrobe-hq/batches-row.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "batch_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "ready",
+        "failed",
+        "withdrawn"
+      ]
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "intended_local_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "IANA timezone, e.g. America/New_York"
+    },
+    "generated_at_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?Z$"
+    },
+    "expected_outfit_count": {
+      "type": "string",
+      "description": "non-negative integer"
+    },
+    "expected_insight_count": {
+      "type": "string",
+      "description": "non-negative integer"
+    },
+    "context_summary": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "failure_details": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "batch_id",
+    "status",
+    "schema_version",
+    "intended_local_date",
+    "timezone",
+    "generated_at_utc",
+    "expected_outfit_count",
+    "expected_insight_count"
+  ],
+  "description": "Batches tab row. The newest row for a batch_id wins."
+}

@@ -1,0 +1,32 @@
+{
+  "name": "wardrobe-hq",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "worker",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:e2e": "npm run e2e -w web",
+    "schemas": "tsx scripts/gen-schemas.ts",
+    "schemas:check": "tsx scripts/gen-schemas.ts --check",
+    "dev:mock": "tsx scripts/mock-server.ts",
+    "dev:web": "npm run dev -w web",
+    "build:web": "npm run build -w web",
+    "check:public": "node scripts/check-public.mjs",
+    "deploy:worker": "npm run deploy -w worker"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

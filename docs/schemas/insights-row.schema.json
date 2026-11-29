@@ -1,0 +1,51 @@
+{
+  "$id": "wardrobe-hq/insights-row.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "insight_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batch_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "explicit_preference",
+        "tentative_pattern",
+        "statistic",
+        "wardrobe_gap",
+        "note"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "generated_at_utc": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "insight_id",
+    "batch_id",
+    "kind",
+    "text",
+    "confidence"
+  ],
+  "description": "Insights tab row"
+}
