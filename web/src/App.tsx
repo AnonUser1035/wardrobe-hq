@@ -4,8 +4,8 @@ import { ApiError, api } from "./api.ts";
 import { getToken, signOut } from "./auth.ts";
 import { Banner, Icon, Spinner, Toasts } from "./components.tsx";
 import { API_BASE } from "./config.ts";
-import { relativeAgo } from "./format.ts";
-import { navigate, useRoute } from "./router.ts";
+import { deviceLocalDate, formatLocalDate, relativeAgo } from "./format.ts";
+import { back, navigate, useRoute } from "./router.ts";
 import { Closet, ItemDetail } from "./screens/Closet.tsx";
 import { Laundry, Wash } from "./screens/Laundry.tsx";
 import { Reconcile } from "./screens/Reconcile.tsx";
@@ -58,7 +58,7 @@ export function App() {
 
   const [path, ...rest] = route.split("/").filter(Boolean);
   let screen: React.ReactNode;
-  let title = "Today";
+  let title = formatLocalDate(deviceLocalDate(), { weekday: "long", month: "short", day: "numeric" });
   let tab = "today";
   switch (path) {
     case "closet":
@@ -68,7 +68,7 @@ export function App() {
       break;
     case "laundry":
       tab = "laundry";
-      title = rest[0] === "wash" ? "Laundry done" : "Laundry";
+      title = rest[0] === "wash" ? "Out of the wash" : "Laundry";
       screen = rest[0] === "wash" ? <Wash /> : <Laundry />;
       break;
     case "settings":
@@ -78,26 +78,36 @@ export function App() {
       break;
     case "reconcile":
       tab = "today";
-      title = "Confirm availability";
+      title = "What's available";
       screen = <Reconcile />;
       break;
     default:
       screen = <Today />;
   }
+  const parent = path === "closet" && rest[0] ? "/closet" : path === "laundry" && rest[0] ? "/laundry" : path === "reconcile" ? "/today" : path === "settings" ? "/today" : null;
   const laundryCount = data.items.filter((i) => needsWash({ ...i.state, itemId: i.id })).length;
 
   return (
     <div className="app">
       <header className="top">
-        <h1>{title}</h1>
+        <div className="top-title">
+          {parent && (
+            <button className="icon-btn" aria-label="Back" onClick={() => back(parent)}>
+              <Icon name="back" />
+            </button>
+          )}
+          <h1>{title}</h1>
+        </div>
         <div className="top-actions">
           {pending > 0 && <span className="saving">Saving…</span>}
           <button className="icon-btn" aria-label="Refresh from sheet" onClick={() => void refresh()} disabled={loading}>
             {loading ? <Spinner label="Refreshing" /> : <Icon name="refresh" />}
           </button>
-          <button className={`icon-btn ${path === "settings" ? "active" : ""}`} aria-label="Settings" onClick={() => navigate("/settings")}>
-            <Icon name="settings" />
-          </button>
+          {path !== "settings" && (
+            <button className="icon-btn" aria-label="Settings" onClick={() => navigate("/settings")}>
+              <Icon name="settings" />
+            </button>
+          )}
         </div>
       </header>
       {!online && (
@@ -109,9 +119,9 @@ export function App() {
         {screen}
       </main>
       <nav className="tabs" aria-label="Main">
-        <TabLink to="/today" name="today" label="Today" active={tab === "today"} />
-        <TabLink to="/closet" name="closet" label="Closet" active={tab === "closet"} />
-        <TabLink to="/laundry" name="laundry" label="Laundry" active={tab === "laundry"} badge={laundryCount || undefined} />
+        <TabLink to="/today" name="shirt" label="Today" active={tab === "today"} />
+        <TabLink to="/closet" name="hanger" label="Closet" active={tab === "closet"} />
+        <TabLink to="/laundry" name="tub" label="Laundry" active={tab === "laundry"} badge={laundryCount || undefined} />
       </nav>
       <Toasts />
     </div>
@@ -120,10 +130,10 @@ export function App() {
 
 function TabLink({ to, name, label, active, badge }: { to: string; name: string; label: string; active: boolean; badge?: number }) {
   return (
-    <a href={`#${to}`} className={`tab ${active ? "on" : ""}`} aria-current={active ? "page" : undefined}>
+    <a href={`#${to}`} className={`tab${active ? " on" : ""}`} aria-current={active ? "page" : undefined}>
       <span className="tab-icon">
         <Icon name={name} />
-        {badge !== undefined && <span className="tab-badge" aria-label={`${badge} in laundry`}>{badge}</span>}
+        {badge !== undefined && <span className="tab-count" aria-label={`${badge} in the wash`}>{badge}</span>}
       </span>
       <span>{label}</span>
     </a>

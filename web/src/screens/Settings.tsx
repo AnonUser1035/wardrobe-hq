@@ -13,7 +13,7 @@ export function Settings() {
   const profile = tokenProfile(token);
   return (
     <div className="stack">
-      <section className="card stack-s">
+      <section className="stack-s settings-section">
         <h2>Account</h2>
         <p>
           Signed in{profile.email ? ` as ${profile.email}` : ""}. Data loaded {loadedAt ? relativeAgo(loadedAt) : "—"}.
@@ -30,12 +30,11 @@ export function Settings() {
 
       <SheetSetup ready={d.setup.ready} />
 
-      <section className="card stack-s">
+      <section className="stack-s settings-section">
         <h2>Outfit preferences</h2>
         <RecentDays value={d.settings.recentComboDays} updatedAt={d.settings.updatedAt[SETTING_KEYS.recentComboDays] ?? null} />
         <AfterWearDefaults value={d.settings.afterWearByCategory} updatedAt={d.settings.updatedAt[SETTING_KEYS.afterWearByCategory] ?? null} />
-        <p className="muted small">Statuses that can appear in outfits: {d.settings.activeStatuses.join(", ")}.</p>
-        {d.settings.bucketDefinitions ? (
+        {d.settings.bucketDefinitions && (
           <dl className="facts">
             {(["Safe", "Styled", "Wildcard"] as const).map((b) => (
               <div key={b}>
@@ -44,8 +43,6 @@ export function Settings() {
               </div>
             ))}
           </dl>
-        ) : (
-          <p className="muted small">Safe / Styled / Wildcard definitions live in the ChatGPT project for now.</p>
         )}
         <p className="muted small">
           Tracking started: {d.settings.trackingStartedAtUtc ? formatLocalDate(d.settings.trackingStartedAtUtc.slice(0, 10)) : "not yet (starts with your first change)"}.
@@ -54,8 +51,8 @@ export function Settings() {
 
       <BatchTools />
 
-      <section className="card stack-s">
-        <h2>Recent batches</h2>
+      <details className="settings-section">
+        <summary>Recent batches</summary>
         {d.batches.length === 0 ? (
           <p className="muted small">No batches in the sheet yet.</p>
         ) : (
@@ -72,12 +69,11 @@ export function Settings() {
             ))}
           </ul>
         )}
-      </section>
+      </details>
 
       {d.diagnostics.length > 0 && (
-        <section className="card stack-s">
-          <h2>Sheet diagnostics</h2>
-          <p className="muted small">Rows the app ignored or had to work around. Nothing here was changed automatically.</p>
+        <details className="settings-section">
+          <summary>Sheet diagnostics · {d.diagnostics.length}</summary>
           <ul className="plain history">
             {d.diagnostics.slice(0, 40).map((x, i) => (
               <li key={i}>
@@ -89,15 +85,13 @@ export function Settings() {
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       )}
 
-      <section className="card stack-s">
+      <section className="stack-s settings-section">
         <h2>About</h2>
         <p className="muted small">
-          Wardrobe HQ {APP_VERSION}. Your data stays in your private Google Sheet; this page stores nothing except your short-lived sign-in for the current
-          session. Garment pictures are generated illustrations based on each description, not photos. No AI runs in this app — outfits come from the
-          daily ChatGPT task.
+          Wardrobe HQ {APP_VERSION}. Your data stays in your Google Sheet. Clothing pictures are drawn from each description, not photos.
         </p>
       </section>
     </div>
@@ -109,7 +103,7 @@ function RecentDays({ value, updatedAt }: { value: number; updatedAt: string | n
   useEffect(() => setV(value), [value]);
   return (
     <div className="stepper-row">
-      <span className="grow">“Recently wore this” hides a combination for</span>
+      <span className="grow">Hide fits you wore recently for</span>
       <button className="icon-btn" aria-label="Fewer days" disabled={v <= 0} onClick={() => setV(v - 1)}>
         <Icon name="minus" />
       </button>
@@ -132,7 +126,7 @@ function AfterWearDefaults({ value, updatedAt }: { value: Record<string, string>
   const changed = JSON.stringify(draft) !== JSON.stringify(value);
   return (
     <details>
-      <summary>After-wear defaults by category</summary>
+      <summary>After wearing, by category</summary>
       <div className="stack-s">
         {Object.keys(draft).map((cat) => (
           <label key={cat} className="field inline">
@@ -193,16 +187,11 @@ function SheetSetup({ ready }: { ready: boolean }) {
     }
   };
   return (
-    <section className="card stack-s">
+    <section className="stack-s settings-section">
       <h2>Sheet setup</h2>
       {!preview && !error && (
         <>
-          <p className="muted small">{ready ? "All app tabs are present." : "Checking what the sheet needs…"}</p>
-          {ready && (
-            <button className="btn small" onClick={() => void load()}>
-              Check again
-            </button>
-          )}
+          <p className="muted small">{ready ? "Your sheet is set up." : "Checking what the sheet needs…"}</p>
         </>
       )}
       {error && <Banner kind="error">{error}</Banner>}
@@ -281,7 +270,7 @@ function BatchTools() {
     }
   };
   return (
-    <section className="card stack-s">
+    <section className="stack-s settings-section">
       <h2>Import and export</h2>
       <details>
         <summary>Import a batch (manual fallback)</summary>

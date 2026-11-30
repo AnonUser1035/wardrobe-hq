@@ -1,55 +1,48 @@
 import { useMemo, useState } from "react";
-import { normalizeCategory, type Availability, type ClientItem, type Conflict } from "@wardrobe/shared";
-import { Banner, Icon, ItemArt, Segmented } from "../components.tsx";
-import { itemName, plural } from "../format.ts";
-import { back, navigate } from "../router.ts";
+import { normalizeCategory, type ClientItem, type Conflict } from "@wardrobe/shared";
+import { Banner, ItemArt, Segmented } from "../components.tsx";
+import { isAvailable, plural, shortName } from "../format.ts";
+import { navigate } from "../router.ts";
 import { makeOp, refresh, runOp, useApp, withAvailability } from "../store.ts";
 
-const OPTIONS: { value: Availability; label: string }[] = [
-  { value: "available", label: "Clean" },
-  { value: "reusable", label: "Worn, OK" },
-  { value: "dirty", label: "Dirty" },
-  { value: "unknown", label: "?" },
-];
+type Choice = "yes" | "no";
 
-/** Bulk availability confirmation. Unknown stays unknown unless you change it. */
+/** Bulk availability. Anything left untouched stays unconfirmed — never assumed available. */
 export function Reconcile() {
   const { data } = useApp();
   const active = data!.items.filter((i) => i.state.active);
-  const [onlyUnknown, setOnlyUnknown] = useState(true);
-  const [changes, setChanges] = useState<Record<string, Availability>>({});
+  const [show, setShow] = useState<"unconfirmed" | "all">(active.some((i) => i.state.availability === "unknown") ? "unconfirmed" : "all");
+  const [changes, setChanges] = useState<Record<string, Choice>>({});
   const [busy, setBusy] = useState(false);
   const [conflicts, setConflicts] = useState<Conflict[] | null>(null);
   const [tokens] = useState(() => Object.fromEntries(active.map((i) => [i.id, i.state.lastAvailabilityEventId])));
 
-  const value = (i: ClientItem): Availability => changes[i.id] ?? (i.state.stockMode === "group" ? (i.state.groupState ?? i.state.availability) : i.state.availability);
-  const visible = active.filter((i) => !onlyUnknown || i.state.availability === "unknown" || changes[i.id]);
+  const current = (i: ClientItem): Choice | null => (i.state.availability === "unknown" ? null : isAvailable(i) ? "yes" : "no");
+  const value = (i: ClientItem): Choice | null => changes[i.id] ?? current(i);
+  const visible = active.filter((i) => show === "all" || i.state.availability === "unknown" || changes[i.id]);
   const groups = useMemo(() => {
     const m = new Map<string, ClientItem[]>();
     for (const i of visible) {
-      const c = normalizeCategory(i.category) || "Uncategorised";
+      const c = normalizeCategory(i.category) || "Other";
       m.set(c, [...(m.get(c) ?? []), i]);
     }
     return [...m.entries()];
   }, [visible]);
-  const set = (id: string, v: Availability) =>
+  const set = (i: ClientItem, v: Choice) =>
     setChanges((c) => {
-      const item = active.find((i) => i.id === id)!;
-      const original = item.state.stockMode === "group" ? (item.state.groupState ?? item.state.availability) : item.state.availability;
       const n = { ...c };
-      if (v === original) delete n[id];
-      else n[id] = v;
+      if (v === current(i)) delete n[i.id];
+      else n[i.id] = v;
       return n;
     });
   const count = Object.keys(changes).length;
-  const unknownTotal = active.filter((i) => i.state.availability === "unknown").length;
 
   const save = async () => {
     setBusy(true);
     setConflicts(null);
-    const list = Object.entries(changes).map(([itemId, availability]) => ({ itemId, availability, expectedEventId: tokens[itemId] ?? null }));
+    const list = Object.entries(changes).map(([itemId, v]) => ({ itemId, availability: v === "yes" ? ("available" as const) : ("dirty" as const), expectedEventId: tokens[itemId] ?? null }));
     const res = await runOp(makeOp({ type: "set_availability", reason: "reconciliation", items: list }), {
-      label: `Saved availability for ${plural(list.length, "item")}`,
+      label: `Saved ${plural(list.length, "item")}`,
       undoable: true,
       optimistic: (d) => withAvailability(d, list),
     });
@@ -61,55 +54,55 @@ export function Reconcile() {
   };
 
   return (
-    <div className="stack reconcile">
-      <button className="link back" onClick={() => back("/today")}>
-        <Icon name="back" size={18} /> Back
-      </button>
-      <section className="card stack-s">
-        <h2>Confirm availability</h2>
-        <p className="muted small">
-          Set what's clean, worn-but-fine, or dirty right now. Anything you leave as "?" stays unconfirmed and keeps its outfits hidden — nothing is assumed
-          clean. {plural(unknownTotal, "item")} unconfirmed.
-        </p>
-        <label className="check small">
-          <input type="checkbox" checked={onlyUnknown} onChange={(e) => setOnlyUnknown(e.target.checked)} /> Only show unconfirmed
-        </label>
-      </section>
+    <div className="stack">
+      <Segmented
+        label="Show"
+        value={show}
+        onChange={setShow}
+        options={[
+          { value: "unconfirmed", label: "Not confirmed" },
+          { value: "all", label: "Everything" },
+        ]}
+      />
       {conflicts && (
         <Banner kind="error" action={<button className="btn small" onClick={() => void refresh().then(() => setConflicts(null))}>Reload</button>}>
-          Nothing was saved: {conflicts.length} item(s) changed elsewhere since you opened this screen. Reload, then review.
+          Nothing saved. {plural(conflicts.length, "item")} changed somewhere else.
         </Banner>
       )}
       {groups.map(([cat, list]) => (
-        <section key={cat} className="card stack-s">
-          <div className="row-between">
-            <h3>{cat}</h3>
-            <button className="btn small" onClick={() => list.forEach((i) => set(i.id, "available"))}>
-              All clean
+        <section key={cat}>
+          <div className="group-head">
+            <h2 className="group-title">{cat}</h2>
+            <button className="btn small quiet" onClick={() => list.forEach((i) => set(i, "yes"))}>
+              All available
             </button>
           </div>
-          <ul className="plain stack-s">
+          <ul className="plain group">
             {list.map((i) => (
-              <li key={i.id} className="recon-row">
+              <li key={i.id} className="list-row" style={{ alignItems: "center" }}>
                 <ItemArt item={i} size={44} />
-                <div className="grow">
-                  <div className="item-desc">{itemName(i)}</div>
-                  <div className="muted small">
-                    {i.id}
-                    {i.state.stockMode === "group" && " · identical copies: “Clean” means some are clean"}
-                  </div>
-                  {i.state.conditionHint && <div className="hint small">Sheet note: “{i.state.conditionHint}”</div>}
-                  <Segmented small label={`Availability of ${itemName(i)}`} value={value(i)} options={OPTIONS} onChange={(v) => set(i.id, v)} />
+                <div className="grow stack-s" style={{ gap: 6 }}>
+                  <span className="row-title">{shortName(i)}</span>
+                  <Segmented
+                    small
+                    label={`${shortName(i)}`}
+                    value={value(i)}
+                    onChange={(v) => set(i, v)}
+                    options={[
+                      { value: "yes", label: "Available" },
+                      { value: "no", label: "Not available" },
+                    ]}
+                  />
                 </div>
               </li>
             ))}
           </ul>
         </section>
       ))}
-      {groups.length === 0 && <p className="muted">Everything is confirmed. Untick “Only show unconfirmed” to review all items.</p>}
+      {groups.length === 0 && <p className="muted">Everything is confirmed.</p>}
       <div className="sticky-foot">
         <button className="btn primary grow" disabled={count === 0 || busy} onClick={save}>
-          {busy ? "Saving…" : count ? `Save ${plural(count, "change")}` : "No changes yet"}
+          {busy ? "Saving…" : count ? `Save ${plural(count, "change")}` : "Save"}
         </button>
       </div>
     </div>

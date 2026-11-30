@@ -1,10 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   STYLE_BUCKETS,
   buildBuckets,
   comboKey,
   eligibilityMap,
-  evaluateCandidate,
   replacementOptions,
   type AfterWear,
   type BucketView,
@@ -12,14 +11,15 @@ import {
   type ClientItem,
   type Insight,
   type ReplacementOption,
+  type Slot,
   type StateResponse,
   type StyleBucket,
   type TodayContext,
 } from "@wardrobe/shared";
-import { Banner, Empty, Icon, ItemArt, Segmented, Sheet } from "../components.tsx";
-import { AFTER_WEAR_LABEL, formatInstant, formatLocalDate, itemName, plural } from "../format.ts";
+import { CareToggle, Icon, ItemArt, Segmented, Sheet } from "../components.tsx";
+import { formatInstant, formatLocalDate, pieceLabel, plural, shortName } from "../format.ts";
 import { navigate } from "../router.ts";
-import { makeOp, refresh, runOp, skipOutfit, unskipBucket, useApp, withAvailability } from "../store.ts";
+import { makeOp, refresh, runOp, setItemAvailable, skipOutfit, unskipBucket, useApp, withAvailability } from "../store.ts";
 
 export function Today() {
   const { data, skipped, loading } = useApp();
@@ -37,93 +37,127 @@ export function Today() {
   );
   const buckets = useMemo(() => buildBuckets(t.candidates, ctx), [t.candidates, ctx]);
   const unconfirmed = d.items.filter((i) => i.state.active && i.state.availability === "unknown").length;
+  const anyEligible = STYLE_BUCKETS.some((b) => buckets[b].eligible.length > 0);
   const batchSkipped = new Set(t.batch ? (skipped[t.batch.batchId] ?? []) : []);
+  const [active, setActive] = useState(0);
+  const pager = useRef<HTMLDivElement>(null);
+
+  const goTo = (i: number) => {
+    const el = pager.current;
+    if (!el) return;
+    el.scrollTo({ left: i * el.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    setActive(i);
+  };
+
+  if (!d.setup.ready) {
+    return (
+      <div className="stage-empty">
+        <h2>Finish setting up</h2>
+        <button className="btn primary" onClick={() => navigate("/settings")}>
+          Open sheet setup
+        </button>
+      </div>
+    );
+  }
+
+  if (t.kind === "none") {
+    return (
+      <div className="stack">
+        {t.problem && <p className="batch-line stale">{problemText(t.problem.status, t.problem.meta.failureDetails, t.problem.errors[0])}</p>}
+        <div className="stage-empty">
+          <Icon name="hanger" size={40} className="glyph" />
+          <h2>No fits yet</h2>
+          <p className="muted small">They appear after the daily ChatGPT run.</p>
+          <button className="btn" onClick={() => void refresh()} disabled={loading}>
+            Refresh
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!anyEligible && unconfirmed > 0) {
+    return (
+      <div className="stage-empty">
+        <Icon name="hanger" size={40} className="glyph" />
+        <h2>Mark what's available</h2>
+        <button className="btn primary" onClick={() => navigate("/reconcile")}>
+          Go through the closet
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div className="stack">
-      {!d.setup.ready && (
-        <Banner kind="warn" action={<button className="btn small" onClick={() => navigate("/settings")}>Set up</button>}>
-          The spreadsheet needs a one-time setup before changes can be saved.
-        </Banner>
-      )}
-      {unconfirmed > 0 && (
-        <section className="card intro">
-          <h2>Confirm what's clean</h2>
-          <p className="muted">
-            Outfits only use clothes recorded as clean or still wearable. {plural(unconfirmed, "item is", "items are")} unconfirmed, so any
-            outfit that includes them stays hidden.
-          </p>
-          <button className="btn primary" onClick={() => navigate("/reconcile")}>
-            Confirm availability
+    <div>
+      <div className="style-tabs" role="tablist" aria-label="Style">
+        {STYLE_BUCKETS.map((b, i) => (
+          <button key={b} role="tab" id={`tab-${b}`} aria-controls={`fit-${b}`} aria-selected={active === i} className="style-tab" onClick={() => goTo(i)}>
+            {b}
           </button>
-        </section>
+        ))}
+      </div>
+      <BatchLine data={d} />
+      <div
+        className="pager"
+        ref={pager}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+          if (i !== active) setActive(i);
+        }}
+      >
+        {STYLE_BUCKETS.map((b) => (
+          <section key={b} id={`fit-${b}`} role="tabpanel" aria-labelledby={`tab-${b}`} className="page" aria-label={`${b} fit`}>
+            <FitPage bucket={b} view={buckets[b]} data={d} items={items} ctx={ctx} skipped={batchSkipped} />
+          </section>
+        ))}
+      </div>
+      {unconfirmed > 0 && (
+        <p className="batch-line" style={{ marginTop: 16 }}>
+          {plural(unconfirmed, "piece")} not confirmed yet.{" "}
+          <button className="link" onClick={() => navigate("/reconcile")}>
+            Review
+          </button>
+        </p>
       )}
-
-      <BatchHeader data={d} />
-
-      {t.kind === "none" ? (
-        <Empty
-          title="No outfits yet"
-          action={
-            <button className="btn" onClick={() => void refresh()} disabled={loading}>
-              <Icon name="refresh" size={18} /> Refresh from sheet
-            </button>
-          }
-        >
-          Outfits appear here after the daily ChatGPT run writes a ready batch to your sheet. Refreshing re-reads the sheet; it never generates outfits.
-        </Empty>
-      ) : (
-        STYLE_BUCKETS.map((b) => (
-          <BucketCard key={b} bucket={b} view={buckets[b]} data={d} items={items} ctx={ctx} skipped={batchSkipped} />
-        ))
-      )}
-
-      {t.insights.length > 0 && <Insights insights={t.insights} />}
+      {t.insights.length > 0 && <Notes insights={t.insights} context={t.batch?.contextSummary ?? ""} />}
     </div>
   );
 }
 
-function BatchHeader({ data }: { data: StateResponse }) {
+function problemText(status: string, details: string, firstError?: string) {
+  if (status === "failed") return `Today's run failed${details ? `: ${details}` : "."}`;
+  return `Today's fits were rejected${firstError ? `: ${firstError}` : "."}`;
+}
+
+function BatchLine({ data }: { data: StateResponse }) {
   const t = data.today;
-  const p = t.problem;
+  if (!t.batch) return null;
+  if (t.kind === "older") {
+    return (
+      <p className="batch-line stale">
+        These are from {formatLocalDate(t.batch.intendedLocalDate, { weekday: "long", month: "short", day: "numeric" })}. Today's haven't arrived yet.
+      </p>
+    );
+  }
   return (
     <>
-      {t.batch && (
-        <div className={`batch-head ${t.kind === "older" ? "stale" : ""}`}>
-          {t.kind === "today" ? (
-            <p>
-              <strong>For {formatLocalDate(t.batch.intendedLocalDate, { weekday: "long", month: "short", day: "numeric" })}</strong>
-              <span className="muted"> · generated {formatInstant(t.batch.generatedAtUtc)}</span>
-            </p>
-          ) : (
-            <p>
-              <strong>From {formatLocalDate(t.batch.intendedLocalDate, { weekday: "long", month: "short", day: "numeric" })}</strong> — no outfits for today
-              ({formatLocalDate(t.localDate)}) yet. Availability is still checked live.
-            </p>
-          )}
-          {t.batch.contextSummary && <p className="muted small">{t.batch.contextSummary}</p>}
-        </div>
-      )}
-      {p && (
-        <Banner kind="warn">
-          {p.status === "failed" ? "Today's outfit run failed" : "Today's batch was rejected and is not shown"}
-          {p.status === "failed" && p.meta.failureDetails ? `: ${p.meta.failureDetails}` : p.errors[0] ? `: ${p.errors[0]}` : "."}
-        </Banner>
-      )}
+      {t.problem && <p className="batch-line stale">{problemText(t.problem.status, t.problem.meta.failureDetails, t.problem.errors[0])}</p>}
     </>
   );
 }
 
 const HIDDEN_TEXT: Record<string, string> = {
-  dirty: "a dirty piece",
-  unknown: "an unconfirmed piece",
-  inactive: "a retired item",
-  missing: "an item that isn't in Inventory",
-  disliked: "a combination you disliked",
-  incomplete: "no shoes, bottom or top",
+  dirty: "a piece is in the wash",
+  unknown: "a piece isn't confirmed",
+  inactive: "a piece is retired",
+  missing: "a piece isn't in your inventory",
+  disliked: "you passed on it",
+  incomplete: "it's missing shoes, a top or a bottom",
 };
 
-function BucketCard({
+function FitPage({
   bucket,
   view,
   data,
@@ -142,216 +176,274 @@ function BucketCard({
   const list = view.eligible.filter((e) => !skipped.has(e.candidate.outfitId));
   const skippedHere = view.eligible.filter((e) => skipped.has(e.candidate.outfitId)).map((e) => e.candidate.outfitId);
   const current = list[0];
-  const definition = data.settings.bucketDefinitions?.[bucket];
+  const tone = bucket.toLowerCase();
 
   if (!current) {
-    const hiddenEntries = Object.entries(view.hidden).filter(([, n]) => n);
+    const reasons = Object.entries(view.hidden)
+      .filter(([, n]) => n)
+      .map(([r, n]) => `${n} hidden: ${HIDDEN_TEXT[r] ?? r}`);
     return (
-      <section className={`card outfit bucket-${bucket.toLowerCase()}`} aria-label={`${bucket} outfit`}>
-        <header className="outfit-head">
-          <span className="bucket-chip">{bucket}</span>
-        </header>
-        <p>
-          <strong>{view.total === 0 ? `No ${bucket} options in this batch.` : `No ${bucket} option available right now.`}</strong>
-        </p>
-        {hiddenEntries.length > 0 && (
-          <ul className="muted small plain">
-            {hiddenEntries.map(([reason, n]) => (
-              <li key={reason}>
-                {n} hidden: {HIDDEN_TEXT[reason] ?? reason}.
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="row-actions">
+      <div className={`stage-empty ${tone}`}>
+        <Icon name="hanger" size={40} className="glyph" />
+        <h2>{view.total === 0 ? `No ${bucket} fits today` : `No ${bucket} fit available`}</h2>
+        {reasons.length > 0 && <p className="muted small">{reasons.join(" · ")}</p>}
+        <div className="row-actions" style={{ justifyContent: "center" }}>
           {skippedHere.length > 0 && (
             <button className="btn" onClick={() => unskipBucket(batchId, skippedHere)}>
-              Show skipped again
-            </button>
-          )}
-          {view.waitingOnUnknown > 0 && (
-            <button className="btn" onClick={() => navigate("/reconcile")}>
-              Confirm availability
+              Start over
             </button>
           )}
           <button className="btn" onClick={() => void refresh()}>
-            <Icon name="refresh" size={18} /> Refresh from sheet
+            Refresh
           </button>
         </div>
-      </section>
+      </div>
     );
   }
 
   return (
-    <OutfitCard
+    <Fit
       key={current.candidate.outfitId}
       bucket={bucket}
       candidate={current.candidate}
       deprioritized={current.deprioritized}
       position={view.eligible.indexOf(current) + 1}
       total={view.eligible.length}
-      remaining={list.length}
       data={data}
       items={items}
       ctx={ctx}
-      definition={definition}
     />
   );
 }
 
-function OutfitCard({
+/* ------------------------------------------------------------ the figure */
+
+type Place = { top: number; left: number; width: number; z: number; flip?: boolean };
+
+/** Figure box is 100 wide by 260 tall; positions in those units. */
+const FIG_H = 260;
+const PLACE: Record<string, Place> = {
+  layer: { top: 18, left: 0, width: 100, z: 4 },
+  top: { top: 22, left: 0, width: 100, z: 3 },
+  topUnderLayer: { top: 41, left: 9, width: 82, z: 2 },
+  belt: { top: 94, left: 21, width: 58, z: 3 },
+  bottom: { top: 110, left: -3, width: 106, z: 1 },
+  socks: { top: 180, left: 30, width: 40, z: 0 },
+  shoeL: { top: 196, left: -6, width: 58, z: 5, flip: true },
+  shoeR: { top: 196, left: 48, width: 58, z: 5 },
+  accessory: { top: 0, left: 72, width: 30, z: 6 },
+};
+/** Vertical centre of each slot's rail control, in figure units. */
+const ANCHOR: Record<string, number> = { layer: 64, top: 64, belt: 118, bottom: 158, socks: 200, footwear: 214, accessory: 14 };
+
+/** Keep at least MIN_GAP figure units between controls on the same side. */
+const MIN_GAP = 64;
+function spaceRails<T extends { side: string; anchor: number }>(rails: T[]): T[] {
+  for (const side of ["left", "right"]) {
+    const list = rails.filter((r) => r.side === side).sort((a, b) => a.anchor - b.anchor);
+    for (let i = 1; i < list.length; i++) list[i]!.anchor = Math.max(list[i]!.anchor, list[i - 1]!.anchor + MIN_GAP);
+    const overflow = (list.at(-1)?.anchor ?? 0) - 214;
+    if (overflow > 0) for (const r of list) r.anchor -= overflow;
+  }
+  return rails;
+}
+
+interface Piece {
+  original: string;
+  id: string;
+  slot: Slot | "other";
+}
+
+function slotOf(item: ClientItem | undefined): Slot | "other" {
+  return item?.state.slot ?? "other";
+}
+
+function FigureOutline() {
+  return (
+    <svg className="figure-outline" viewBox="0 0 100 260" preserveAspectRatio="none" aria-hidden>
+      <g fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="50" cy="12" r="10" vectorEffect="non-scaling-stroke" />
+        <path
+          d="M44 23v5c-9 1-17 3-21 8-4 6-6 20-8 38-1 10 0 22 2 30M56 23v5c9 1 17 3 21 8 4 6 6 20 8 38 1 10 0 22-2 30M30 60c1 18 1 36 0 52M70 60c-1 18-1 36 0 52M30 112c0 34 3 70 6 106M70 112c0 34-3 70-6 106M50 128v90"
+          vectorEffect="non-scaling-stroke"
+        />
+      </g>
+    </svg>
+  );
+}
+
+function Fit({
   bucket,
   candidate,
   deprioritized,
   position,
   total,
-  remaining,
   data,
   items,
   ctx,
-  definition,
 }: {
   bucket: StyleBucket;
   candidate: Candidate;
   deprioritized: boolean;
   position: number;
   total: number;
-  remaining: number;
   data: StateResponse;
   items: Map<string, ClientItem>;
   ctx: TodayContext;
-  definition?: string;
 }) {
   const [swaps, setSwaps] = useState<Record<string, { to: string; source: ReplacementOption["source"] }>>({});
-  const [sheet, setSheet] = useState<null | { kind: "wear" } | { kind: "dirty" } | { kind: "more" } | { kind: "dislike" } | { kind: "piece"; itemId: string }>(null);
+  const [sheet, setSheet] = useState<null | "wear" | "more" | { piece: string }>(null);
   const shown = candidate.itemIds.map((id) => swaps[id]?.to ?? id);
   const edited = Object.keys(swaps).length > 0;
-  const shownEval = evaluateCandidate(candidate, ctx, shown);
-  const problems = [...shownEval.dirtyItems, ...shownEval.unknownItems, ...shownEval.inactiveItems];
   const batchId = data.today.batch?.batchId;
-  const swapList = Object.entries(swaps).map(([from, s]) => ({ from, to: s.to, source: s.source }));
-
+  const pieces: Piece[] = candidate.itemIds.map((original) => {
+    const id = swaps[original]?.to ?? original;
+    return { original, id, slot: slotOf(items.get(id)) };
+  });
+  const hasLayer = pieces.some((p) => p.slot === "layer");
   const close = () => setSheet(null);
-  const showAnother = () => {
-    if (batchId) skipOutfit(batchId, candidate.outfitId);
-  };
+
+  // Garments placed on the body; shoes drawn as a pair.
+  const placed: { key: string; piece: Piece; place: Place }[] = [];
+  for (const p of pieces) {
+    if (p.slot === "footwear") {
+      placed.push({ key: `${p.id}-L`, piece: p, place: PLACE.shoeL! }, { key: `${p.id}-R`, piece: p, place: PLACE.shoeR! });
+    } else if (p.slot === "top") placed.push({ key: p.id, piece: p, place: hasLayer ? PLACE.topUnderLayer! : PLACE.top! });
+    else if (p.slot === "other" || p.slot === "accessory") placed.push({ key: p.id, piece: p, place: PLACE.accessory! });
+    else placed.push({ key: p.id, piece: p, place: PLACE[p.slot]! });
+  }
+
+  // Rail controls alternate sides down the body; same-side neighbours are spaced apart.
+  const order: (Slot | "other")[] = ["accessory", "other", "layer", "top", "belt", "bottom", "socks", "footwear"];
+  const railPieces = [...pieces].sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
+  const rails = spaceRails(railPieces.map((p, i) => ({ piece: p, side: i % 2 === 0 ? "left" : "right", anchor: ANCHOR[p.slot === "other" ? "accessory" : p.slot] ?? 120 })));
+  const yPct = (units: number) => 3 + (units / FIG_H) * 94;
 
   return (
-    <section className={`card outfit bucket-${bucket.toLowerCase()}`} aria-label={`${bucket} outfit`}>
-      <header className="outfit-head">
-        <span className="bucket-chip" title={definition}>
-          {bucket}
+    <>
+      <div className={`stage ${bucket.toLowerCase()}`}>
+        {data.today.kind === "today" && data.today.batch && (
+          <span className="stage-meta">Prepared {formatInstant(data.today.batch.generatedAtUtc, { weekday: "short", hour: "numeric", minute: "2-digit" })}</span>
+        )}
+        <span className="stage-count" aria-label={`Fit ${position} of ${total}`}>
+          {position} / {total}
         </span>
-        <span className="muted small">
-          Option {position} of {total}
-        </span>
-      </header>
-
-      <ul className="pieces">
-        {shown.map((id, idx) => {
-          const it = items.get(id);
-          const swapped = id !== candidate.itemIds[idx];
-          return (
-            <li key={`${idx}-${id}`}>
-              <button className="piece" onClick={() => setSheet({ kind: "piece", itemId: candidate.itemIds[idx]! })} aria-label={`${itemName(it, id)}: options`}>
-                <ItemArt item={it} id={id} size={64} />
-                <span className="piece-name">{itemName(it, id)}</span>
-                <span className="piece-id">
-                  {id}
-                  {swapped && <em> · your swap</em>}
-                </span>
+        <div className="figure">
+          <FigureOutline />
+          {placed.map(({ key, piece, place }) => {
+            const it = items.get(piece.id);
+            const style: CSSProperties = {
+              top: `${(place.top / FIG_H) * 100}%`,
+              left: `${place.left}%`,
+              width: `${place.width}%`,
+              aspectRatio: "1",
+              zIndex: place.z,
+              transform: place.flip ? "scaleX(-1)" : undefined,
+            };
+            return (
+              <button
+                key={key}
+                className={`wear${piece.id !== piece.original ? " swapped" : ""}`}
+                style={style}
+                aria-label={`${shortName(it, piece.id)}: swap or details`}
+                tabIndex={key.endsWith("-R") ? -1 : 0}
+                aria-hidden={key.endsWith("-R") ? true : undefined}
+                onClick={() => setSheet({ piece: piece.original })}
+              >
+                <ItemArt item={it} id={piece.id} size={96} />
               </button>
-            </li>
-          );
-        })}
-      </ul>
+            );
+          })}
+        </div>
+        {(["left", "right"] as const).map((side) => (
+          <div key={side} className={`rail ${side}`}>
+            {rails
+              .filter((r) => r.side === side)
+              .map(({ piece, anchor }) => {
+                const it = items.get(piece.id);
+                if (!it) return null;
+                return (
+                  <div key={piece.id} className="rail-item" style={{ top: `${yPct(anchor)}%` }}>
+                    <CareToggle item={it} name={shortName(it)} onToggle={(next) => void setItemAvailable(it, next, { outfitRef: candidate.outfitId, batchId, outfitItems: shown })} />
+                    <span className="rail-name" aria-hidden>
+                      {pieceLabel(it)}
+                    </span>
+                  </div>
+                );
+              })}
+          </div>
+        ))}
+      </div>
 
-      {edited ? (
-        <p className="rationale">
-          <strong>Your edit — not styled.</strong> Original idea: {candidate.rationale}{" "}
-          <button className="link" onClick={() => setSwaps({})}>
-            Reset
-          </button>
-        </p>
-      ) : (
-        <p className="rationale">{candidate.rationale}</p>
-      )}
-      {candidate.gaps && <p className="muted small">Note: {candidate.gaps}</p>}
-      {deprioritized && <p className="muted small">You wore or skipped this combination recently, so it's shown after the others.</p>}
-      {problems.length > 0 && (
-        <Banner kind="warn">
-          {problems.map((id) => itemName(items.get(id), id)).join(", ")} {problems.length === 1 ? "isn't" : "aren't"} currently available.
-        </Banner>
-      )}
+      <p className="fit-note">
+        {edited ? <>Your swap of: {candidate.rationale}</> : candidate.rationale}
+        {(candidate.gaps || deprioritized) && <span className="muted">{[candidate.gaps, deprioritized ? "You wore this recently." : ""].filter(Boolean).join(" ")}</span>}
+      </p>
 
-      <div className="outfit-actions">
-        <button className="btn primary" onClick={() => setSheet({ kind: "wear" })} disabled={problems.length > 0}>
+      <div className="fit-actions">
+        <button className="btn primary" onClick={() => setSheet("wear")}>
           Wore this
         </button>
-        <button className="btn" onClick={showAnother}>
-          Show another
+        <button className="btn" onClick={() => batchId && skipOutfit(batchId, candidate.outfitId)}>
+          Another
         </button>
-        <button className="icon-btn" aria-label="More options" onClick={() => setSheet({ kind: "more" })}>
+        <button className="icon-btn" aria-label="More" onClick={() => setSheet("more")}>
           <Icon name="more" />
         </button>
       </div>
 
-      <Sheet open={sheet?.kind === "wear"} onClose={close} title="Wore this">
-        {sheet?.kind === "wear" && <WearForm shown={shown} items={items} candidate={candidate} swaps={swapList} onDone={close} />}
+      <Sheet open={sheet === "wear"} onClose={close} title="Wore this">
+        {sheet === "wear" && <WearForm shown={shown} items={items} candidate={candidate} swaps={Object.entries(swaps).map(([from, s]) => ({ from, to: s.to, source: s.source }))} onDone={close} />}
       </Sheet>
 
-      <Sheet open={sheet?.kind === "more"} onClose={close} title={`${bucket} option`}>
+      <Sheet open={sheet === "more"} onClose={close} title={`${bucket} fit`}>
         <div className="menu">
           <button
             className="menu-item"
             onClick={() => {
               close();
               void runOp(makeOp({ type: "combination_feedback", kind: "recent", outfitItems: shown, outfitRef: candidate.outfitId, batchId }), {
-                label: "Noted: recently worn. It'll come up less for a while",
+                label: "Got it, you'll see it less for a while",
                 undoable: true,
                 optimistic: (d) => ({ ...d, combos: { ...d.combos, recent: [...d.combos.recent, [comboKey(shown), d.today.localDate]] } }),
               });
-              showAnother();
+              if (batchId) skipOutfit(batchId, candidate.outfitId);
             }}
           >
-            <strong>Recently wore this</strong>
-            <span className="muted small">Show it less for {data.settings.recentComboDays} days. Doesn't change any garment.</span>
+            Wore this recently
           </button>
-          <button className="menu-item" onClick={() => setSheet({ kind: "dirty" })}>
-            <strong>A piece is dirty…</strong>
-            <span className="muted small">Pick which. Every outfit with it disappears.</span>
-          </button>
-          <button className="menu-item" onClick={() => setSheet({ kind: "dislike" })}>
-            <strong>Don't like this combination</strong>
-            <span className="muted small">Hides this exact combination. The individual garments aren't penalised.</span>
-          </button>
-        </div>
-      </Sheet>
-
-      <Sheet open={sheet?.kind === "dirty"} onClose={close} title="Which pieces are dirty?">
-        {sheet?.kind === "dirty" && <DirtyForm shown={shown} items={items} candidate={candidate} onDone={close} />}
-      </Sheet>
-
-      <Sheet open={sheet?.kind === "dislike"} onClose={close} title="Don't like this combination">
-        {sheet?.kind === "dislike" && (
-          <DislikeForm
-            onSubmit={(note) => {
+          <button
+            className="menu-item"
+            onClick={() => {
               close();
-              void runOp(makeOp({ type: "combination_feedback", kind: "disliked", outfitItems: shown, outfitRef: candidate.outfitId, batchId, note: note || undefined }), {
-                label: "Saved: you don't like that combination",
+              void runOp(makeOp({ type: "combination_feedback", kind: "disliked", outfitItems: shown, outfitRef: candidate.outfitId, batchId }), {
+                label: "Noted, this combination won't come back",
                 undoable: true,
                 optimistic: (d) => ({ ...d, combos: { ...d.combos, disliked: [...d.combos.disliked, comboKey(shown)] } }),
               });
             }}
-          />
-        )}
+          >
+            Not my style
+          </button>
+          {edited && (
+            <button
+              className="menu-item"
+              onClick={() => {
+                setSwaps({});
+                close();
+              }}
+            >
+              Undo my swaps
+            </button>
+          )}
+        </div>
       </Sheet>
 
-      <Sheet open={sheet?.kind === "piece"} onClose={close} title="This piece">
-        {sheet?.kind === "piece" && (
-          <PieceOptions
-            original={sheet.itemId}
-            currentId={swaps[sheet.itemId]?.to ?? sheet.itemId}
+      <Sheet open={typeof sheet === "object" && sheet !== null} onClose={close} title="Swap">
+        {typeof sheet === "object" && sheet !== null && (
+          <SwapOptions
+            original={sheet.piece}
+            currentId={swaps[sheet.piece]?.to ?? sheet.piece}
             shown={shown}
             candidate={candidate}
             data={data}
@@ -360,8 +452,8 @@ function OutfitCard({
             onSwap={(to, source) => {
               setSwaps((s) => {
                 const next = { ...s };
-                if (to === sheet.itemId) delete next[sheet.itemId];
-                else next[sheet.itemId] = { to, source };
+                if (to === sheet.piece) delete next[sheet.piece];
+                else next[sheet.piece] = { to, source };
                 return next;
               });
               close();
@@ -370,9 +462,13 @@ function OutfitCard({
           />
         )}
       </Sheet>
-    </section>
+    </>
   );
 }
+
+/* ------------------------------------------------------------- wore this */
+
+type AfterChoice = "rack" | "wash";
 
 function WearForm({
   shown,
@@ -387,61 +483,68 @@ function WearForm({
   swaps: { from: string; to: string; source: ReplacementOption["source"] }[];
   onDone: () => void;
 }) {
-  const [after, setAfter] = useState<Record<string, AfterWear>>(() => Object.fromEntries(shown.map((id) => [id, items.get(id)?.state.afterWear ?? "reusable"])));
+  const [choice, setChoice] = useState<Record<string, AfterChoice>>(() => Object.fromEntries(shown.map((id) => [id, items.get(id)?.state.afterWear === "dirty" ? "wash" : "rack"])));
   const [lastClean, setLastClean] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
+  const afterOf = (id: string): AfterWear => (choice[id] === "wash" ? "dirty" : items.get(id)?.state.afterWear === "unchanged" ? "unchanged" : "reusable");
+
   const submit = async () => {
     setBusy(true);
-    const op = makeOp({
-      type: "wear",
-      items: shown.map((id) => ({ itemId: id, after: after[id] ?? "reusable" })),
-      outfitRef: candidate.outfitId,
-      batchId: candidate.batchId,
-      swaps: swaps.length ? swaps : undefined,
-    });
-    const res = await runOp(op, {
-      label: "Recorded what you wore",
-      undoable: true,
-      optimistic: (d) =>
-        withAvailability(
-          d,
-          shown.flatMap((id) => {
-            const a = after[id];
-            if (items.get(id)?.state.stockMode === "group") return a === "dirty" ? [{ itemId: id, availability: "dirty" as const, quantity: 1 }] : [];
-            return a === "dirty" || a === "reusable" ? [{ itemId: id, availability: a }] : [];
-          }),
-        ),
-    });
-    const exhausted = Object.entries(lastClean).filter(([, v]) => v).map(([id]) => id);
+    const res = await runOp(
+      makeOp({
+        type: "wear",
+        items: shown.map((id) => ({ itemId: id, after: afterOf(id) })),
+        outfitRef: candidate.outfitId,
+        batchId: candidate.batchId,
+        swaps: swaps.length ? swaps : undefined,
+      }),
+      {
+        label: "Saved what you wore",
+        undoable: true,
+        optimistic: (d) =>
+          withAvailability(
+            d,
+            shown.flatMap((id) => {
+              if (choice[id] !== "wash") return [];
+              return items.get(id)?.state.stockMode === "group" ? [{ itemId: id, availability: "dirty" as const, quantity: 1 }] : [{ itemId: id, availability: "dirty" as const }];
+            }),
+          ),
+      },
+    );
+    const exhausted = Object.entries(lastClean)
+      .filter(([, v]) => v)
+      .map(([id]) => id);
     if (res.ok && exhausted.length) {
       await runOp(makeOp({ type: "set_availability", reason: "last_clean_unit", items: exhausted.map((itemId) => ({ itemId, availability: "dirty" as const })) }), {
-        label: "Marked as none clean left",
-        quiet: false,
+        label: "Marked as none left clean",
       });
     }
     setBusy(false);
     if (res.ok) onDone();
   };
+
   return (
-    <div className="stack">
-      <p className="muted small">What happens to each piece now? Clothes that can be worn again stay available.</p>
-      <ul className="plain stack-s">
+    <div className="stack-s">
+      <ul className="plain">
         {shown.map((id) => {
           const it = items.get(id);
-          const grp = it?.state.stockMode === "group";
+          const group = it?.state.stockMode === "group";
           return (
             <li key={id} className="wear-row">
               <ItemArt item={it} id={id} size={44} />
-              <div className="grow">
-                <div className="piece-name">{itemName(it, id)}</div>
+              <div className="grow stack-s" style={{ gap: 6 }}>
+                <span className="row-title">{shortName(it, id)}</span>
                 <Segmented
                   small
-                  label={`After wearing ${itemName(it, id)}`}
-                  value={after[id] ?? null}
-                  onChange={(v) => setAfter((a) => ({ ...a, [id]: v }))}
-                  options={(["dirty", "reusable", "unchanged"] as AfterWear[]).map((v) => ({ value: v, label: AFTER_WEAR_LABEL[v] }))}
+                  label={`After wearing ${shortName(it, id)}`}
+                  value={choice[id] ?? null}
+                  onChange={(v) => setChoice((c) => ({ ...c, [id]: v }))}
+                  options={[
+                    { value: "rack", label: "Still available" },
+                    { value: "wash", label: "In the wash" },
+                  ]}
                 />
-                {grp && after[id] === "dirty" && it?.state.quantity === null && (
+                {group && choice[id] === "wash" && it?.state.quantity === null && (
                   <label className="check small">
                     <input type="checkbox" checked={!!lastClean[id]} onChange={(e) => setLastClean((l) => ({ ...l, [id]: e.target.checked }))} />
                     That was the last clean one
@@ -453,92 +556,21 @@ function WearForm({
         })}
       </ul>
       <button className="btn primary block" onClick={submit} disabled={busy}>
-        {busy ? "Saving…" : "Record outfit"}
+        {busy ? "Saving…" : "Save"}
       </button>
     </div>
   );
 }
 
-function DirtyForm({ shown, items, candidate, onDone }: { shown: string[]; items: Map<string, ClientItem>; candidate: Candidate; onDone: () => void }) {
-  const [sel, setSel] = useState<Set<string>>(new Set());
-  const [busy, setBusy] = useState(false);
-  const submit = async () => {
-    setBusy(true);
-    const ids = [...sel];
-    const res = await runOp(
-      makeOp({
-        type: "set_availability",
-        reason: "dismissed_item_dirty",
-        outfitRef: candidate.outfitId,
-        batchId: candidate.batchId,
-        outfitItems: shown,
-        items: ids.map((itemId) => ({ itemId, availability: "dirty" as const })),
-      }),
-      { label: `Marked ${plural(ids.length, "piece")} dirty`, undoable: true, optimistic: (d) => withAvailability(d, ids.map((itemId) => ({ itemId, availability: "dirty" as const }))) },
-    );
-    setBusy(false);
-    if (res.ok) onDone();
-  };
-  return (
-    <div className="stack">
-      <ul className="plain stack-s">
-        {shown.map((id) => {
-          const it = items.get(id);
-          return (
-            <li key={id}>
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  checked={sel.has(id)}
-                  onChange={(e) =>
-                    setSel((s) => {
-                      const n = new Set(s);
-                      if (e.target.checked) n.add(id);
-                      else n.delete(id);
-                      return n;
-                    })
-                  }
-                />
-                <ItemArt item={it} id={id} size={40} />
-                <span>
-                  {itemName(it, id)}
-                  {it?.state.stockMode === "group" && <span className="muted small"> — marks the group as having none clean</span>}
-                </span>
-              </label>
-            </li>
-          );
-        })}
-      </ul>
-      <button className="btn primary block" disabled={sel.size === 0 || busy} onClick={submit}>
-        {busy ? "Saving…" : sel.size ? `Mark ${plural(sel.size, "piece")} dirty` : "Select pieces"}
-      </button>
-    </div>
-  );
-}
-
-function DislikeForm({ onSubmit }: { onSubmit: (note: string) => void }) {
-  const [note, setNote] = useState("");
-  return (
-    <div className="stack">
-      <p className="muted small">This hides this exact set of pieces. Each garment stays eligible in other outfits.</p>
-      <label className="field">
-        <span>Why? (optional)</span>
-        <input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} placeholder="e.g. colours clash" />
-      </label>
-      <button className="btn primary block" onClick={() => onSubmit(note.trim())}>
-        Save feedback
-      </button>
-    </div>
-  );
-}
+/* ----------------------------------------------------------------- swap */
 
 const SOURCE_LABEL: Record<ReplacementOption["source"], string> = {
-  substitution: "Approved swaps",
-  candidate: "From other saved outfits",
-  manual: "Your own pick — not styled",
+  substitution: "Suggested swaps",
+  candidate: "From other fits",
+  manual: "Anything else that fits here",
 };
 
-function PieceOptions({
+function SwapOptions({
   original,
   currentId,
   shown,
@@ -562,61 +594,50 @@ function PieceOptions({
   const it = items.get(currentId);
   const options = replacementOptions(shown, currentId, { ...candidate, itemIds: shown }, data.today.candidates, ctx);
   const groups = (["substitution", "candidate", "manual"] as const).map((s) => ({ source: s, options: options.filter((o) => o.source === s) })).filter((g) => g.options.length);
-  const [showManual, setShowManual] = useState(false);
+  const [showManual, setShowManual] = useState(groups.length === 1);
+  useEffect(() => setShowManual(groups.length === 1), [groups.length]);
   return (
-    <div className="stack">
+    <div className="stack-s">
       <div className="piece-summary">
         <ItemArt item={it} id={currentId} size={56} />
-        <div>
-          <div className="piece-name">{itemName(it, currentId)}</div>
-          <div className="muted small">{currentId}</div>
+        <div className="grow">
+          <div className="row-title">{shortName(it, currentId)}</div>
+          <div className="label-id">{currentId}</div>
         </div>
-      </div>
-      <div className="row-actions">
         <button
-          className="btn"
+          className="btn small"
           onClick={() => {
             onClose();
-            void runOp(makeOp({ type: "set_availability", reason: "dismissed_item_dirty", outfitRef: candidate.outfitId, batchId: candidate.batchId, outfitItems: shown, items: [{ itemId: currentId, availability: "dirty" }] }), {
-              label: `Marked ${itemName(it, currentId)} dirty`,
-              undoable: true,
-              optimistic: (d) => withAvailability(d, [{ itemId: currentId, availability: "dirty" }]),
-            });
+            navigate(`/closet/${encodeURIComponent(currentId)}`);
           }}
         >
-          Mark dirty
+          Details
         </button>
-        <button className="btn" onClick={() => { onClose(); navigate(`/closet/${encodeURIComponent(currentId)}`); }}>
-          Open in closet
-        </button>
-        {currentId !== original && (
-          <button className="btn" onClick={() => onSwap(original, "manual")}>
-            Undo swap
-          </button>
-        )}
       </div>
-      <h3 className="section-title">
-        <Icon name="swap" size={18} /> Swap this piece
-      </h3>
-      {groups.length === 0 && <p className="muted small">No wearable replacements in the same slot.</p>}
+      {currentId !== original && (
+        <button className="btn" onClick={() => onSwap(original, "manual")}>
+          Put the original back
+        </button>
+      )}
+      {groups.length === 0 && <p className="muted small">Nothing else available fits this spot.</p>}
       {groups.map((g) =>
-        g.source === "manual" && !showManual && groups.length > 1 ? (
+        g.source === "manual" && !showManual ? (
           <button key="m" className="btn" onClick={() => setShowManual(true)}>
-            Pick something else myself ({g.options.length})
+            Show everything else ({g.options.length})
           </button>
         ) : (
           <div key={g.source}>
-            <h4 className="muted small">{SOURCE_LABEL[g.source]}</h4>
+            <h3 className="sub-head">{SOURCE_LABEL[g.source]}</h3>
             <ul className="plain swap-list">
               {g.options.map((o) => {
                 const r = items.get(o.itemId);
                 return (
                   <li key={o.itemId}>
                     <button className="swap-opt" onClick={() => onSwap(o.itemId, o.source)}>
-                      <ItemArt item={r} id={o.itemId} size={40} />
-                      <span className="grow">
-                        {itemName(r, o.itemId)}
-                        {o.note && <span className="muted small"> — {o.note}</span>}
+                      <ItemArt item={r} id={o.itemId} size={44} />
+                      <span className="grow row-title">
+                        {shortName(r, o.itemId)}
+                        {o.note && <span className="muted small"> · {o.note}</span>}
                       </span>
                       <Icon name="chevron" size={18} />
                     </button>
@@ -631,31 +652,37 @@ function PieceOptions({
   );
 }
 
-const INSIGHT_KIND: Record<Insight["kind"], string> = {
+/* ---------------------------------------------------------------- notes */
+
+const NOTE_KIND: Record<Insight["kind"], string> = {
   explicit_preference: "You said",
-  tentative_pattern: "Tentative pattern",
-  statistic: "Stat",
+  tentative_pattern: "Possible pattern",
+  statistic: "By the numbers",
   wardrobe_gap: "Gap",
   note: "Note",
 };
 
-function Insights({ insights }: { insights: Insight[] }) {
-  const [open, setOpen] = useState<string | null>(null);
+function Notes({ insights, context }: { insights: Insight[]; context: string }) {
   return (
-    <section className="card insights" aria-label="Insights">
-      <h2>Insights</h2>
-      <ul className="plain stack-s">
+    <details className="notes">
+      <summary>Notes from ChatGPT · {insights.length}</summary>
+      <ul className="plain">
         {insights.map((i) => (
-          <li key={i.insightId}>
-            <button className="insight" onClick={() => setOpen(open === i.insightId ? null : i.insightId)} aria-expanded={open === i.insightId}>
-              <span className={`kind kind-${i.kind}`}>{INSIGHT_KIND[i.kind]}</span>
-              <span className="grow">{i.text}</span>
-              <span className="muted small">{i.confidence}</span>
-            </button>
-            {open === i.insightId && i.evidence && <p className="muted small evidence">Evidence: {i.evidence}</p>}
+          <li key={i.insightId} className="note">
+            <div className="note-kind">
+              {NOTE_KIND[i.kind]} · {i.confidence} confidence
+            </div>
+            <div>{i.text}</div>
+            {i.evidence && <div className="muted tiny">{i.evidence}</div>}
           </li>
         ))}
+        {context && (
+          <li className="note">
+            <div className="note-kind">Context used</div>
+            <div className="small">{context}</div>
+          </li>
+        )}
       </ul>
-    </section>
+    </details>
   );
 }

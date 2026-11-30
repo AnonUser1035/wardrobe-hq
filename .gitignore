@@ -19,3 +19,7 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 .DS_Store
+
+# Design-review working material (screenshots of test data)
+web/.impeccable/review/
+web/.impeccable/mocks/

@@ -1,0 +1,12 @@
+import { webkit, devices } from "@playwright/test";
+const [out] = process.argv.slice(2);
+const browser = await webkit.launch();
+const ctx = await browser.newContext({ ...devices["iPhone 13"], colorScheme: "light" });
+const page = await ctx.newPage();
+const base = "http://localhost:5173/wardrobe-hq/";
+const go = async (h, name, fn) => { await page.goto(base + h); await page.waitForTimeout(900); if (fn) await fn(); await page.screenshot({ path: `${out}/${name}.png` }); };
+await go("#/today", "styled2", async () => { await page.getByRole("tab", { name: "Styled" }).click(); await page.waitForTimeout(700); });
+await go("#/reconcile", "reconcile", async () => { await page.getByRole("radio", { name: "Everything" }).click(); await page.waitForTimeout(300); });
+await go("#/laundry/wash", "wash");
+await go("#/settings", "settings");
+await browser.close();

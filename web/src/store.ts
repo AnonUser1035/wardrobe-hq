@@ -255,3 +255,24 @@ export function withAvailability(data: StateResponse, changes: { itemId: string;
     }),
   };
 }
+
+/** Flip an item between available and not available (dirty), with Undo. */
+export function setItemAvailable(item: ClientItem, available: boolean, ctx: { label?: string; outfitRef?: string; batchId?: string; outfitItems?: string[] } = {}) {
+  const availability = available ? ("available" as const) : ("dirty" as const);
+  const name = item.description ? item.description.replace(/\([^)]*\)/g, "").split(/[;,]/)[0]!.trim() : item.id;
+  return runOp(
+    makeOp({
+      type: "set_availability",
+      reason: ctx.outfitRef ? "dismissed_item_dirty" : "closet",
+      outfitRef: ctx.outfitRef,
+      batchId: ctx.batchId,
+      outfitItems: ctx.outfitItems,
+      items: [{ itemId: item.id, availability }],
+    }),
+    {
+      label: ctx.label ?? (available ? `${name} is available` : `${name} moved to the wash`),
+      undoable: true,
+      optimistic: (d) => withAvailability(d, [{ itemId: item.id, availability }]),
+    },
+  );
+}
