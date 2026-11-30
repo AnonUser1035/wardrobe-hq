@@ -131,7 +131,7 @@ export function ItemDetail({ id }: { id: string }) {
           <div className="avail-row">
             <CareToggle item={item} name={shortName(item)} onToggle={(next) => void setItemAvailable(item, next)} />
             <div className="grow">
-              <div style={{ fontWeight: 600 }}>{availabilityWord(item)}</div>
+              <div style={{ fontWeight: 500 }}>{availabilityWord(item)}</div>
               <div className="row-meta">
                 {s.dirtySinceLocalDate && !isAvailable(item) ? `Since ${formatLocalDate(s.dirtySinceLocalDate)}` : s.lastChangedAtUtc ? `Changed ${formatInstant(s.lastChangedAtUtc)}` : "Never changed in the app"}
               </div>

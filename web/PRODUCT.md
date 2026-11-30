@@ -40,6 +40,12 @@ The app does no styling of its own. It is a fast, honest window onto a private G
 - Name: Wardrobe HQ (home-screen name "Wardrobe").
 - Today shows each complete fit as one unit, arranged like a person's outline, and you swipe between fits. Each piece has an available / not-available control at the side of the figure. *(Owner's words, binding.)*
 - It must not look "vibe-coded": less text, fewer boxes, more deliberate. *(Owner's words.)*
+- **Visual style is pinned to the owner's personal site** ("Check out [my site] to see what kind of visual style I've been enjoying recently … make this look cleaner and more professional"; the earlier rounded version was "a little too bubbly"). That means:
+  - one serif family (Newsreader), with hierarchy from size, italics and colour;
+  - warm paper and ink with hairline rules;
+  - square corners, no shadows, no tinted panels, no pills or badges;
+  - navy for printed annotations, and crimson only as the "you are here" marker.
+- The owner's site isn't named in this public repository.
 
 ## Evidence on Hand
 
