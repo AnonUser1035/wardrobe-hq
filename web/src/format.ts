@@ -120,7 +120,6 @@ const KIND_SHORT: Partial<Record<ArtKind, string>> = {
   runner: "runners",
   boot: "boots",
   dressshoe: "shoes",
-  socks: "socks",
   belt: "belt",
 };
 

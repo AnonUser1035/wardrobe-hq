@@ -32,8 +32,19 @@ export type Availability = (typeof AVAILABILITY)[number];
 export const AFTER_WEAR = ["dirty", "reusable", "unchanged"] as const;
 export type AfterWear = (typeof AFTER_WEAR)[number];
 
-export const SLOTS = ["top", "bottom", "layer", "footwear", "socks", "belt", "accessory"] as const;
+export const SLOTS = ["top", "bottom", "layer", "footwear", "belt", "accessory"] as const;
 export type Slot = (typeof SLOTS)[number];
+
+/**
+ * Socks and underwear are left out of the app entirely: never listed, tracked or put in
+ * a fit. An item is left out when its Inventory category names them, when the garment
+ * named at the start of its description is one, or when an old Item Extras row gave it
+ * the retired "socks" slot.
+ */
+export const LEFT_OUT_CATEGORY = /\b(socks?|underwear|undergarments?|intimates|lingerie)\b/i;
+export const LEFT_OUT_GARMENT =
+  /\b(socks?|underwear|undershirts?|boxers|boxer[- ]briefs|briefs|bras?|panties|jockstraps?|undies)\b(?![\s-]*(sneakers?|shoes?|boots?|trainers?|liners?)\b)/i;
+export const RETIRED_SLOTS: readonly string[] = ["socks"];
 
 export const STYLE_BUCKETS = ["Safe", "Styled", "Wildcard"] as const;
 export type StyleBucket = (typeof STYLE_BUCKETS)[number];
@@ -133,7 +144,7 @@ export const OUTFIT_LOG_HEADERS = {
   note: "Styling / Learning Note",
 } as const;
 /** Outfit Log columns that may contain garment IDs. */
-export const OUTFIT_LOG_ITEM_HEADERS = ["Top", "Bottom", "Footwear", "Socks", "Belt", "Layer"] as const;
+export const OUTFIT_LOG_ITEM_HEADERS = ["Top", "Bottom", "Footwear", "Belt", "Layer"] as const;
 
 export const ACTIVITY_COLUMNS = [
   "event_id",
@@ -286,7 +297,6 @@ export const DEFAULT_AFTER_WEAR_BY_CATEGORY: Record<string, AfterWear> = {
 /** Used when an item has an explicit slot override, or its category is unmapped. */
 export const SLOT_AFTER_WEAR: Record<Slot, AfterWear> = {
   top: "dirty",
-  socks: "dirty",
   bottom: "reusable",
   layer: "reusable",
   footwear: "unchanged",

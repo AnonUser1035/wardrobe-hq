@@ -79,6 +79,12 @@ Read-only (formulas, never written by the app): `Preference Score`, `Evidence Co
 - Text in Condition or Notes that looks like availability (for example "dirty") is
   shown as a hint during reconciliation. It is never converted into availability
   automatically.
+- **Socks and underwear are left out of the app.** An item is ignored everywhere
+  (Closet, Laundry, fits, substitutions, combination history, Current) when its
+  Category names socks or underwear, or when the garment named at the start of its
+  Description is one (socks, underwear, undershirt, boxers, briefs, …; "sock
+  sneakers" don't count). Its rows stay in the sheet untouched. Batches that still
+  list such an item are accepted with it dropped.
 
 ### 3.2 Outfit Log
 
@@ -141,7 +147,7 @@ Only items that need an override have a row.
 | `stock_mode` | `single` (default) or `group` (identical copies tracked together). |
 | `quantity` | Number of identical units for a group. **Blank means unknown**; never guessed. |
 | `after_wear` | `dirty`, `reusable` or `unchanged`. Blank uses the category default. |
-| `slot` | `top`, `bottom`, `layer`, `footwear`, `socks`, `belt`, `accessory`. Blank uses the category default. |
+| `slot` | `top`, `bottom`, `layer`, `footwear`, `belt`, `accessory`. Blank uses the category default. An old `socks` value is accepted and means the item is left out (§3.1). |
 | `art_type` | Optional override for the generated illustration's shape (e.g. `quarterzip`, `boot`). Blank: inferred from the description. |
 | `art_color` | Optional override for the illustration colour: a colour word or `#rrggbb`. |
 | `photo_ref` | Reserved for later. Blank in v1 (generated illustrations, labelled as such, are shown). |
@@ -280,6 +286,11 @@ you made. Each row's resulting state is pre-filled from the item's after-wear ru
 before confirming. Reusable items stay available. Shoes and belts default to
 `unchanged`.
 
+Today then keeps showing that fit, under "Wearing today", for the rest of the phone's local
+day, even though some of its pieces are now in the wash. It is the newest `worn`
+operation with that `local_date` that hasn't been undone. **Change fit** undoes that
+wear (an `undo` row, so it can itself be undone) and brings back today's choices.
+
 ### 5.5 Laundry and stale checks
 
 - The laundry screen lists items whose state is `dirty` (plus groups with dirty
@@ -332,6 +343,7 @@ bypass the Worker.
 
 ### 6.3 What Today shows
 
+- If a fit was recorded with "Wore this" today, that fit (§5.4). Otherwise:
 - The newest valid `ready` batch whose `intended_local_date` is the phone's today.
 - Otherwise the newest older valid batch, labelled with its own date ("From Thu Nov 27
   · no outfits for today yet"). Older outfits are never relabelled as today's.
@@ -385,7 +397,7 @@ atomic compare-and-swap. The contract works within that:
 
 ## 9. Review decisions (2026-11-29)
 
-1. **After-wear defaults — accepted.** Tops, shirts, shorts and socks → `dirty`;
+1. **After-wear defaults — accepted.** Tops, shirts and shorts → `dirty`;
    jeans, pants, layers and suits → `reusable`; footwear and belts → `unchanged`.
    Each piece can be changed with one tap when confirming "Wore this".
 2. **Unconfirmed items — never shown.** Candidates containing any `unknown` piece are
@@ -399,6 +411,10 @@ atomic compare-and-swap. The contract works within that:
    daily run, because a scheduled task may not see project files.
 6. **`Clean` Status — removed** from the Inventory Status dropdown at setup, since it
    duplicates availability.
+7. **Socks and underwear — left out (2026-11-30).** They made fits, laundry and
+   counts more complicated than they were worth; see §3.1.
+8. **The worn fit stays on Today (2026-11-30)** for the rest of the day, so it can be
+   checked back on; see §5.4.
 
 The Batches, Candidates and Insights formats remain provisional until the ChatGPT
 daily run is designed.

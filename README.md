@@ -1,10 +1,11 @@
 # Wardrobe HQ
 
 A small personal wardrobe web app for the phone. Today shows one complete fit at a
-time as a dressed figure, and you swipe between Safe, Styled and Wildcard. Beside the
-figure, each piece has a care-symbol toggle: a hanger for available, a washtub for in
-the wash. Closet and Laundry keep that availability honest, and dirty clothes never
-appear in a fit.
+time as a dressed figure, and you swipe between Safe, Styled and Wildcard. Once you
+tap "Wore this", that fit stays on Today for the rest of the day. Beside the figure,
+each piece has a care-symbol toggle: a hanger for available, a washtub for in the
+wash. Closet and Laundry keep that availability honest, and dirty clothes never
+appear in a fit. Socks and underwear are left out on purpose.
 
 - **No AI in the app or API.** A ChatGPT scheduled task writes outfit batches into
   the same private Google Sheet ([docs/chatgpt-setup.md](docs/chatgpt-setup.md)).

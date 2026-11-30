@@ -61,7 +61,6 @@ function firstMatch(rules: readonly Rule[], text: string): ArtKind | null {
 }
 
 function kindFromText(text: string, category: string): ArtKind | null {
-  if (/\bsocks?\b/.test(text)) return "socks";
   if (/\bbelts?\b/.test(text)) return "belt";
 
   const isFootwearContext = FOOTWEAR_WORDS.test(text) || /foot|shoe/.test(category);
@@ -95,7 +94,6 @@ function kindFromCategory(category: string, slot: string | null | undefined): Ar
   if (/\bsweatpant|jogger|lounge/.test(c)) return "sweatpants";
   if (/\bpant|trouser|chino/.test(c)) return "pants";
   if (/suit|tailor/.test(c)) return slot === "bottom" ? "pants" : "blazer";
-  if (/\bsock/.test(c)) return "socks";
   if (/\bbelt/.test(c)) return "belt";
   if (/hoodie|sweater|jacket|layer|outer|coat|knit/.test(c)) return slot === "layer" ? "jacket" : "crewneck";
   if (/t-?shirt|\btee|\btop|jersey/.test(c)) return "tshirt";
@@ -113,8 +111,6 @@ function kindFromSlot(slot: string | null | undefined): ArtKind | null {
       return "jacket";
     case "footwear":
       return "sneaker";
-    case "socks":
-      return "socks";
     case "belt":
       return "belt";
     case "accessory":

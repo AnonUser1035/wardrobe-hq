@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
+  SLOTS,
   STYLE_BUCKETS,
   buildBuckets,
   comboKey,
@@ -8,6 +9,7 @@ import {
   type AfterWear,
   type BucketView,
   type Candidate,
+  type ClientEvent,
   type ClientItem,
   type Insight,
   type ReplacementOption,
@@ -15,12 +17,14 @@ import {
   type StateResponse,
   type StyleBucket,
   type TodayContext,
+  type WornFit,
+  wornFitOn,
 } from "@wardrobe/shared";
 import { inferArt } from "../art/index.ts";
 import { CareToggle, Icon, ItemArt, Segmented, Sheet } from "../components.tsx";
 import { formatInstant, formatLocalDate, pieceLabel, plural, shortName } from "../format.ts";
 import { navigate } from "../router.ts";
-import { makeOp, markEverythingAvailable, refresh, runOp, setItemAvailable, skipOutfit, unskipBucket, useApp, withAvailability } from "../store.ts";
+import { makeOp, markEverythingAvailable, refresh, runOp, setItemAvailable, skipOutfit, undo, unskipBucket, useApp, withAvailability } from "../store.ts";
 
 export function Today() {
   const { data, skipped, loading } = useApp();
@@ -40,6 +44,7 @@ export function Today() {
   const unconfirmed = d.items.filter((i) => i.state.active && i.state.availability === "unknown").length;
   const anyEligible = STYLE_BUCKETS.some((b) => buckets[b].eligible.length > 0);
   const batchSkipped = new Set(t.batch ? (skipped[t.batch.batchId] ?? []) : []);
+  const worn = useMemo(() => wornFitOn(d.recentEvents, t.localDate), [d.recentEvents, t.localDate]);
   const [active, setActive] = useState(0);
   const pager = useRef<HTMLDivElement>(null);
 
@@ -60,6 +65,8 @@ export function Today() {
       </div>
     );
   }
+
+  if (worn) return <WornFitView worn={worn} data={d} items={items} />;
 
   if (t.kind === "none") {
     return (
@@ -233,13 +240,12 @@ const PLACE: Record<string, Place> = {
   topUnderLayer: { top: 41, left: 9, width: 82, z: 2 },
   belt: { top: 117.5, left: 26.5, width: 47, z: 3 },
   bottom: { top: 110, left: -3, width: 106, z: 1 },
-  socks: { top: 180, left: 30, width: 40, z: 0 },
   shoeL: { top: 196, left: -6, width: 58, z: 5, flip: true },
   shoeR: { top: 196, left: 48, width: 58, z: 5 },
   accessory: { top: 0, left: 72, width: 30, z: 6 },
 };
 /** Vertical centre of each slot's rail control, in figure units. */
-const ANCHOR: Record<string, number> = { layer: 64, top: 64, belt: 118, bottom: 158, socks: 200, footwear: 214, accessory: 14 };
+const ANCHOR: Record<string, number> = { layer: 64, top: 64, belt: 118, bottom: 158, footwear: 214, accessory: 14 };
 
 /** A rail control (toggle + two-line label) needs about this much height. */
 const RAIL_ITEM_PX = 86;
@@ -262,8 +268,10 @@ interface Piece {
   slot: Slot | "other";
 }
 
+/** Where a piece sits on the figure; a slot this app doesn't draw (e.g. from an older server) sits with accessories. */
 function slotOf(item: ClientItem | undefined): Slot | "other" {
-  return item?.state.slot ?? "other";
+  const slot = item?.state.slot;
+  return slot && (SLOTS as readonly string[]).includes(slot) ? slot : "other";
 }
 
 function FigureOutline() {
@@ -289,6 +297,110 @@ function WornBelt({ item }: { item: ClientItem | undefined }) {
       <rect x="43" y="0.5" width="14" height="13" rx="2" fill="none" style={{ stroke: "var(--figure-line)" }} strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
       <line x1="50" y1="3" x2="50" y2="11" style={{ stroke: "var(--figure-line)" }} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
     </svg>
+  );
+}
+
+/** The dressed figure: garments placed on a mannequin, with a care toggle per piece in the side rails. */
+function Figure({
+  pieces,
+  items,
+  tone,
+  pieceAction,
+  onPiece,
+  careContext,
+}: {
+  pieces: Piece[];
+  items: Map<string, ClientItem>;
+  tone: string;
+  /** Read after each piece's name by screen readers, e.g. "swap or details". */
+  pieceAction: string;
+  onPiece: (piece: Piece) => void;
+  careContext: { outfitRef?: string; batchId?: string; outfitItems?: string[] };
+}) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageHeight, setStageHeight] = useState(480);
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const measure = () => setStageHeight(el.getBoundingClientRect().height || 480);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Garments placed on the body; shoes drawn as a pair.
+  const hasLayer = pieces.some((p) => p.slot === "layer");
+  const placed: { key: string; piece: Piece; place: Place }[] = [];
+  for (const p of pieces) {
+    if (p.slot === "footwear") {
+      placed.push({ key: `${p.id}-L`, piece: p, place: PLACE.shoeL! }, { key: `${p.id}-R`, piece: p, place: PLACE.shoeR! });
+    } else if (p.slot === "top") placed.push({ key: p.id, piece: p, place: hasLayer ? PLACE.topUnderLayer! : PLACE.top! });
+    else if (p.slot === "other" || p.slot === "accessory") placed.push({ key: p.id, piece: p, place: PLACE.accessory! });
+    else placed.push({ key: p.id, piece: p, place: PLACE[p.slot]! });
+  }
+
+  // Rail controls alternate sides down the body; same-side neighbours are spaced apart.
+  const order: (Slot | "other")[] = ["accessory", "other", "layer", "top", "belt", "bottom", "footwear"];
+  const railPieces = [...pieces].sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
+  const rails = spaceRails(
+    railPieces.map((p, i) => ({ piece: p, side: i % 2 === 0 ? "left" : "right", anchor: ANCHOR[p.slot === "other" ? "accessory" : p.slot] ?? 120 })),
+    stageHeight,
+  );
+  const yAt = (units: number) => `calc(36px + (100% - 48px) * ${(units / FIG_H).toFixed(4)})`;
+
+  return (
+    <div className={`stage ${tone}`} ref={stageRef}>
+      <div className="figure">
+        <FigureOutline />
+        {placed.map(({ key, piece, place }) => {
+          const it = items.get(piece.id);
+          const worn = piece.slot === "belt";
+          // The worn belt is a thin strap; its button keeps a 40px tap area centred on the waistband.
+          const style: CSSProperties = worn
+            ? { top: `calc(${((place.top + 3.25) / FIG_H) * 100}% - 20px)`, left: `${place.left}%`, width: `${place.width}%`, height: 40, zIndex: place.z, display: "flex", alignItems: "center" }
+            : {
+                top: `${(place.top / FIG_H) * 100}%`,
+                left: `${place.left}%`,
+                width: `${place.width}%`,
+                aspectRatio: "1",
+                zIndex: place.z,
+                transform: place.flip ? "scaleX(-1)" : undefined,
+              };
+          return (
+            <button
+              key={key}
+              className={`wear${piece.id !== piece.original ? " swapped" : ""}`}
+              style={style}
+              aria-label={`${shortName(it, piece.id)}: ${pieceAction}`}
+              tabIndex={key.endsWith("-R") ? -1 : 0}
+              aria-hidden={key.endsWith("-R") ? true : undefined}
+              onClick={() => onPiece(piece)}
+            >
+              {worn ? <WornBelt item={it} /> : <ItemArt item={it} id={piece.id} size={96} />}
+            </button>
+          );
+        })}
+      </div>
+      {(["left", "right"] as const).map((side) => (
+        <div key={side} className={`rail ${side}`}>
+          {rails
+            .filter((r) => r.side === side)
+            .map(({ piece, anchor }) => {
+              const it = items.get(piece.id);
+              if (!it) return null;
+              return (
+                <div key={piece.id} className="rail-item" style={{ top: yAt(anchor) }}>
+                  <CareToggle item={it} name={shortName(it)} onToggle={(next) => void setItemAvailable(it, next, careContext)} />
+                  <span className="rail-name" aria-hidden>
+                    {pieceLabel(it)}
+                  </span>
+                </div>
+              );
+            })}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -318,94 +430,18 @@ function Fit({
     const id = swaps[original]?.to ?? original;
     return { original, id, slot: slotOf(items.get(id)) };
   });
-  const hasLayer = pieces.some((p) => p.slot === "layer");
   const close = () => setSheet(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [stageHeight, setStageHeight] = useState(480);
-  useLayoutEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const measure = () => setStageHeight(el.getBoundingClientRect().height || 480);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  // Garments placed on the body; shoes drawn as a pair.
-  const placed: { key: string; piece: Piece; place: Place }[] = [];
-  const hasShoes = pieces.some((p) => p.slot === "footwear");
-  for (const p of pieces) {
-    if (p.slot === "socks" && hasShoes) continue; // hidden by the shoes; the rail still lists them
-    if (p.slot === "footwear") {
-      placed.push({ key: `${p.id}-L`, piece: p, place: PLACE.shoeL! }, { key: `${p.id}-R`, piece: p, place: PLACE.shoeR! });
-    } else if (p.slot === "top") placed.push({ key: p.id, piece: p, place: hasLayer ? PLACE.topUnderLayer! : PLACE.top! });
-    else if (p.slot === "other" || p.slot === "accessory") placed.push({ key: p.id, piece: p, place: PLACE.accessory! });
-    else placed.push({ key: p.id, piece: p, place: PLACE[p.slot]! });
-  }
-
-  // Rail controls alternate sides down the body; same-side neighbours are spaced apart.
-  const order: (Slot | "other")[] = ["accessory", "other", "layer", "top", "belt", "bottom", "socks", "footwear"];
-  const railPieces = [...pieces].sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
-  const rails = spaceRails(
-    railPieces.map((p, i) => ({ piece: p, side: i % 2 === 0 ? "left" : "right", anchor: ANCHOR[p.slot === "other" ? "accessory" : p.slot] ?? 120 })),
-    stageHeight,
-  );
-  const yAt = (units: number) => `calc(36px + (100% - 48px) * ${(units / FIG_H).toFixed(4)})`;
 
   return (
     <>
-      <div className={`stage ${bucket.toLowerCase()}`} ref={stageRef}>
-        <div className="figure">
-          <FigureOutline />
-          {placed.map(({ key, piece, place }) => {
-            const it = items.get(piece.id);
-            const worn = piece.slot === "belt";
-            // The worn belt is a thin strap; its button keeps a 40px tap area centred on the waistband.
-            const style: CSSProperties = worn
-              ? { top: `calc(${((place.top + 3.25) / FIG_H) * 100}% - 20px)`, left: `${place.left}%`, width: `${place.width}%`, height: 40, zIndex: place.z, display: "flex", alignItems: "center" }
-              : {
-                  top: `${(place.top / FIG_H) * 100}%`,
-                  left: `${place.left}%`,
-                  width: `${place.width}%`,
-                  aspectRatio: "1",
-                  zIndex: place.z,
-                  transform: place.flip ? "scaleX(-1)" : undefined,
-                };
-            return (
-              <button
-                key={key}
-                className={`wear${piece.id !== piece.original ? " swapped" : ""}`}
-                style={style}
-                aria-label={`${shortName(it, piece.id)}: swap or details`}
-                tabIndex={key.endsWith("-R") ? -1 : 0}
-                aria-hidden={key.endsWith("-R") ? true : undefined}
-                onClick={() => setSheet({ piece: piece.original })}
-              >
-                {worn ? <WornBelt item={it} /> : <ItemArt item={it} id={piece.id} size={96} />}
-              </button>
-            );
-          })}
-        </div>
-        {(["left", "right"] as const).map((side) => (
-          <div key={side} className={`rail ${side}`}>
-            {rails
-              .filter((r) => r.side === side)
-              .map(({ piece, anchor }) => {
-                const it = items.get(piece.id);
-                if (!it) return null;
-                return (
-                  <div key={piece.id} className="rail-item" style={{ top: yAt(anchor) }}>
-                    <CareToggle item={it} name={shortName(it)} onToggle={(next) => void setItemAvailable(it, next, { outfitRef: candidate.outfitId, batchId, outfitItems: shown })} />
-                    <span className="rail-name" aria-hidden>
-                      {pieceLabel(it)}
-                    </span>
-                  </div>
-                );
-              })}
-          </div>
-        ))}
-      </div>
+      <Figure
+        pieces={pieces}
+        items={items}
+        tone={bucket.toLowerCase()}
+        pieceAction="swap or details"
+        onPiece={(p) => setSheet({ piece: p.original })}
+        careContext={{ outfitRef: candidate.outfitId, batchId, outfitItems: shown }}
+      />
 
       <div className="fit-actions">
         <button className="btn primary" onClick={() => setSheet("wear")}>
@@ -502,6 +538,47 @@ function Fit({
   );
 }
 
+/* ------------------------------------------------------------ today's fit */
+
+/** After "Wore this": the fit stays on Today for the rest of the day, whatever went in the wash. */
+function WornFitView({ worn, data, items }: { worn: WornFit; data: StateResponse; items: Map<string, ClientItem> }) {
+  const [busy, setBusy] = useState(false);
+  const t = data.today;
+  const candidate = t.candidates.find((c) => c.outfitId === worn.outfitRef) ?? null;
+  const pieces: Piece[] = worn.itemIds.map((id) => ({ original: id, id, slot: slotOf(items.get(id)) }));
+  // "Wore this" sits below the stage; start the worn view at the top so its heading isn't under the bar.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [worn.operationId]);
+
+  const change = async () => {
+    setBusy(true);
+    await undo(worn.operationId, "Wore this", { label: "Today's fit cleared", undoable: true });
+    setBusy(false);
+  };
+
+  return (
+    <div className="worn">
+      <div className="worn-head">
+        <h2>Wearing today</h2>
+        <button className="btn quiet" onClick={() => void change()} disabled={busy}>
+          {busy ? "Changing…" : "Change fit"}
+        </button>
+      </div>
+      <Figure
+        pieces={pieces}
+        items={items}
+        tone={candidate?.styleBucket.toLowerCase() ?? ""}
+        pieceAction="details"
+        onPiece={(p) => navigate(`/closet/${encodeURIComponent(p.id)}`)}
+        careContext={{}}
+      />
+      {candidate && <p className="fit-note">{worn.swapped ? <>Your swap of: {candidate.rationale}</> : candidate.rationale}</p>}
+      {t.batch && <Notes insights={t.insights} context={t.batch.contextSummary} prepared={t.kind === "today" ? t.batch.generatedAtUtc : null} />}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------- wore this */
 
 type AfterChoice = "rack" | "wash";
@@ -526,27 +603,46 @@ function WearForm({
 
   const submit = async () => {
     setBusy(true);
-    const res = await runOp(
-      makeOp({
-        type: "wear",
-        items: shown.map((id) => ({ itemId: id, after: afterOf(id) })),
-        outfitRef: candidate.outfitId,
-        batchId: candidate.batchId,
-        swaps: swaps.length ? swaps : undefined,
+    const op = makeOp({
+      type: "wear",
+      items: shown.map((id) => ({ itemId: id, after: afterOf(id) })),
+      outfitRef: candidate.outfitId,
+      batchId: candidate.batchId,
+      swaps: swaps.length ? swaps : undefined,
+    });
+    // Shown at once as today's fit, before the sheet confirms it.
+    const recorded: ClientEvent[] = shown.map((id, i) => ({
+      eventId: `${op.operationId}#${i + 1}`,
+      operationId: op.operationId,
+      type: "worn",
+      itemId: id,
+      quantity: null,
+      availabilityAfter: choice[id] === "wash" ? "dirty" : null,
+      outfitItems: comboKey(shown).split(","),
+      outfitRef: candidate.outfitId,
+      batchId: candidate.batchId,
+      reason: null,
+      reversesOperationId: null,
+      occurredAtUtc: op.occurredAtUtc,
+      localDate: op.localDate,
+      actor: "app",
+      cancelled: false,
+      payload: i === 0 && swaps.length ? { swaps } : null,
+    }));
+    const res = await runOp(op, {
+      label: "Saved what you wore",
+      undoable: true,
+      optimistic: (d) => ({
+        ...withAvailability(
+          d,
+          shown.flatMap((id) => {
+            if (choice[id] !== "wash") return [];
+            return items.get(id)?.state.stockMode === "group" ? [{ itemId: id, availability: "dirty" as const, quantity: 1 }] : [{ itemId: id, availability: "dirty" as const }];
+          }),
+        ),
+        recentEvents: [...recorded, ...d.recentEvents],
       }),
-      {
-        label: "Saved what you wore",
-        undoable: true,
-        optimistic: (d) =>
-          withAvailability(
-            d,
-            shown.flatMap((id) => {
-              if (choice[id] !== "wash") return [];
-              return items.get(id)?.state.stockMode === "group" ? [{ itemId: id, availability: "dirty" as const, quantity: 1 }] : [{ itemId: id, availability: "dirty" as const }];
-            }),
-          ),
-      },
-    );
+    });
     const exhausted = Object.entries(lastClean)
       .filter(([, v]) => v)
       .map(([id]) => id);

@@ -788,6 +788,23 @@ details[open] summary::after {
   max-width: 100%;
 }
 
+/* Today after "Wore this": the chosen fit stays put for the day. */
+.worn {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.worn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+  margin-bottom: -4px;
+}
+.worn-head .btn.quiet {
+  margin-right: -6px;
+}
+
 .fit-note {
   font-size: 0.95rem;
   color: var(--ink);

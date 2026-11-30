@@ -14,11 +14,14 @@ import {
   INVENTORY_HEADERS,
   INVENTORY_REQUIRED,
   ITEM_EXTRAS_COLUMNS,
+  LEFT_OUT_CATEGORY,
+  LEFT_OUT_GARMENT,
   LIMITS,
   OUTFIT_LOG_HEADERS,
   OUTFIT_LOG_ITEM_HEADERS,
   SCHEMA_VERSION,
   SETTING_KEYS,
+  RETIRED_SLOTS,
   SETTINGS_COLUMNS,
   SLOTS,
   STOCK_MODES,
@@ -197,6 +200,8 @@ export interface TabStatus {
 export interface Model {
   items: Map<string, InventoryItem>;
   itemOrder: string[];
+  /** Socks and underwear: dropped from items, fits and history (see LEFT_OUT_GARMENT). */
+  leftOut: Set<string>;
   extras: Map<string, ItemExtra>;
   events: ActivityEvent[];
   settings: SettingsModel;
@@ -221,7 +226,7 @@ export function parseSnapshot(snapshot: SheetSnapshot): Model {
   const inv = parseTable(snapshot.inventory, INVENTORY_HEADERS, INVENTORY_REQUIRED);
   tabs.inventory = { present: snapshot.inventory !== undefined, missingHeaders: inv.missing.map((k) => INVENTORY_HEADERS[k]) };
   const items = new Map<string, InventoryItem>();
-  const itemOrder: string[] = [];
+  let itemOrder: string[] = [];
   if (inv.missing.length === 0) {
     for (const r of inv.rows) {
       const id = r.get("id");
@@ -263,6 +268,7 @@ export function parseSnapshot(snapshot: SheetSnapshot): Model {
   const ex = parseTable(snapshot.itemExtras, identityHeaders(ITEM_EXTRAS_COLUMNS), ["item_id"]);
   tabs.itemExtras = tabStatus(snapshot.itemExtras, ex.missing);
   const extras = new Map<string, ItemExtra>();
+  const retiredSlotItems = new Set<string>();
   for (const r of ex.rows) {
     const itemId = r.get("item_id");
     const problems: string[] = [];
@@ -272,7 +278,9 @@ export function parseSnapshot(snapshot: SheetSnapshot): Model {
     if (qty && !isPositiveInt(qty)) problems.push(`quantity "${qty}"`);
     const aw = r.get("after_wear");
     if (aw && !isOneOf(AFTER_WEAR, aw)) problems.push(`after_wear "${aw}"`);
-    const slot = r.get("slot");
+    const rawSlot = r.get("slot");
+    const retiredSlot = RETIRED_SLOTS.includes(rawSlot);
+    const slot = retiredSlot ? "" : rawSlot;
     if (slot && !isOneOf(SLOTS, slot)) problems.push(`slot "${slot}"`);
     if (!itemId) problems.push("missing item_id");
     if (problems.length) {
@@ -283,6 +291,7 @@ export function parseSnapshot(snapshot: SheetSnapshot): Model {
       diagnostics.push({ tab: TABS.itemExtras, row: r.rowNumber, level: "warning", message: `Duplicate row for ${itemId}; the first row is used.` });
       continue;
     }
+    if (retiredSlot) retiredSlotItems.add(itemId);
     extras.set(itemId, {
       itemId,
       stockMode: stock as StockMode,
@@ -299,6 +308,14 @@ export function parseSnapshot(snapshot: SheetSnapshot): Model {
     });
   }
 
+  /* Socks and underwear are not part of the app. */
+  const leftOut = new Set(itemOrder.filter((id) => retiredSlotItems.has(id) || isLeftOutGarment(items.get(id)!)));
+  if (leftOut.size) {
+    for (const id of leftOut) items.delete(id);
+    itemOrder = itemOrder.filter((id) => !leftOut.has(id));
+  }
+  const keep = (ids: string[]) => (leftOut.size ? ids.filter((id) => !leftOut.has(id)) : ids);
+
   /* Activity */
   const act = parseTable(snapshot.activity, identityHeaders(ACTIVITY_COLUMNS), ACTIVITY_COLUMNS);
   tabs.activity = tabStatus(snapshot.activity, act.missing);
@@ -309,6 +326,7 @@ export function parseSnapshot(snapshot: SheetSnapshot): Model {
       if (typeof parsed === "string") {
         diagnostics.push({ tab: TABS.activity, row: r.rowNumber, level: "error", message: `Ignored: ${parsed}` });
       } else {
+        parsed.outfitItems = keep(parsed.outfitItems);
         events.push(parsed);
       }
     }
@@ -376,7 +394,7 @@ export function parseSnapshot(snapshot: SheetSnapshot): Model {
           batchId: r.get("batch_id"),
           styleBucket: r.get("style_bucket"),
           rank: r.get("rank"),
-          itemIds: splitIds(r.get("item_ids")),
+          itemIds: keep(splitIds(r.get("item_ids"))),
           rationale: r.get("rationale"),
           substitutionsJson: r.get("substitutions_json"),
           gaps: r.get("gaps"),
@@ -409,6 +427,7 @@ export function parseSnapshot(snapshot: SheetSnapshot): Model {
   return {
     items,
     itemOrder,
+    leftOut,
     extras,
     events,
     settings,
@@ -420,6 +439,13 @@ export function parseSnapshot(snapshot: SheetSnapshot): Model {
     inventoryTable: inv,
     diagnostics,
   };
+}
+
+/** Socks and underwear, judged from the category or the garment named first in the description. */
+export function isLeftOutGarment(item: Pick<InventoryItem, "category" | "description">): boolean {
+  if (LEFT_OUT_CATEGORY.test(item.category)) return true;
+  const head = item.description.split(/[;,(]|\s[-–—]\s|\b(?:with|without|matches|featuring)\b/i)[0] ?? "";
+  return LEFT_OUT_GARMENT.test(head);
 }
 
 function tabStatus(values: unknown[][] | undefined, missing: string[]): TabStatus {
@@ -518,7 +544,7 @@ function buildSettings(rows: Record<string, SettingRow>, diagnostics: Diagnostic
   }
 
   let categorySlots: Record<string, Slot> = { ...DEFAULT_SETTINGS[SETTING_KEYS.categorySlots] };
-  const cs = value(SETTING_KEYS.categorySlots);
+  const cs = withoutRetiredSlots(value(SETTING_KEYS.categorySlots));
   if (cs !== undefined) {
     if (isRecordOf(cs, SLOTS)) categorySlots = { ...categorySlots, ...(cs as Record<string, Slot>) };
     else warn(SETTING_KEYS.categorySlots);
@@ -554,6 +580,12 @@ function buildSettings(rows: Record<string, SettingRow>, diagnostics: Diagnostic
   }
 
   return { activeStatuses, categorySlots, afterWearByCategory, recentComboDays, bucketDefinitions, trackingStartedAtUtc, rows };
+}
+
+/** A category mapped to a retired slot (socks) is simply unmapped; its items are left out anyway. */
+function withoutRetiredSlots(value: unknown): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  return Object.fromEntries(Object.entries(value as Record<string, unknown>).filter(([, v]) => !(typeof v === "string" && RETIRED_SLOTS.includes(v))));
 }
 
 function isRecordOf(value: unknown, allowed: readonly string[]): boolean {

@@ -87,7 +87,7 @@ touch the user-site repository.
    `Clean` from the Status dropdown.
 2. Item Extras: in Closet → an item → App settings, mark identical copies as
    *Identical copies*, leaving the count blank if unknown, and set slots for any
-   items whose category doesn't say (suit jacket vs trousers, belt, socks).
+   items whose category doesn't say (suit jacket vs trousers, belt).
 3. Today → **Confirm availability**.
 4. On the iPhone: Safari → Share → **Add to Home Screen**, then sign in once inside
    the home-screen app. It has its own cookies, separate from Safari's.

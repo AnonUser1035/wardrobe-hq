@@ -22,8 +22,8 @@ The app does no styling of its own. It is a fast, honest window onto a private G
 
 ## Operating Context
 
-- Outfits come in three styles, Safe, Styled and Wildcard, and each fit is a complete set of the owner's real garments (top, optional layer, bottom, shoes, socks, belt).
-- Garments have permanent IDs (e.g. XX-009) from the owner's sheet. There are about 120 active items, including groups of identical copies (tees, socks).
+- Outfits come in three styles, Safe, Styled and Wildcard, and each fit is a complete set of the owner's real garments (top, optional layer, bottom, shoes, belt). Socks and underwear are deliberately left out of the app.
+- Garments have permanent IDs (e.g. XX-009) from the owner's sheet. There are about 120 active items, including groups of identical copies (tees).
 - The laundry ritual: things get worn and tossed in the hamper, then a load gets washed and only part of the wardrobe comes back clean.
 - Data lives in the owner's Google Sheet. The ChatGPT project remains the place for preferences and analysis.
 

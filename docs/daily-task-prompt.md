@@ -13,7 +13,7 @@ You run my Wardrobe HQ daily outfit job. Work only from my Google Sheet "Wardrob
 - **Current.** Live availability per item_id. Use only items marked `available` or `reusable`. Skip `dirty`, `unknown` and anything `inactive`.
 - **Item Extras.**
   - `stock_mode` "group" means identical copies.
-  - `slot` overrides the body spot. For example, suit trousers count as a bottom, and socks as socks.
+  - `slot` overrides the body spot. For example, suit trousers count as a bottom.
 - **Activity (last 14 days).**
   - `worn` rows are what I actually wore.
   - `combination_recent` means don't repeat that exact set for 7 days.
@@ -30,7 +30,8 @@ You run my Wardrobe HQ daily outfit job. Work only from my Google Sheet "Wardrob
 - **How many:** 12 fits. For each style, rank 1 is the best, plus 3 alternates (ranks 2–4). Go lower only if my wardrobe can't support it.
 - **What each fit must include:**
   - owned footwear, a bottom, and a top and/or a layer;
-  - socks and a belt when they suit the outfit and are available.
+  - a belt when it suits the outfit and is available.
+- **Never include socks or underwear** in a fit, a substitution or an insight. The app leaves them out.
 - **Gaps:** if a fit needs something I don't own, say so in `gaps`. Never invent an item.
 - **IDs:**
   - only use IDs that exist in Inventory;
@@ -77,7 +78,7 @@ f) **If anything failed:** append a Batches row with the same batch_id, status `
 - For each group not already in Outfit Log, append a row:
   - the next `OF-###` ID;
   - its local_date and context "Logged in app";
-  - the items in Top / Bottom / Footwear / Socks / Belt / Layer;
+  - the items in Top / Bottom / Footwear / Belt / Layer (leave Socks blank);
   - Rating left blank;
   - `App wear <first 8 characters of operation_id>` in "Styling / Learning Note".
 - Append the matching "Outfit selected" rows to Preference Events, following my Style Profile scoring rules.

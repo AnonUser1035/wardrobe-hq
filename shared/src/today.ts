@@ -1,4 +1,5 @@
 import { STYLE_BUCKETS, type Availability, type Slot, type StyleBucket } from "./constants.ts";
+import type { ClientEvent } from "./api.ts";
 import type { ActivityEvent, Candidate } from "./model.ts";
 import { addDays, comboKey } from "./util.ts";
 
@@ -51,6 +52,30 @@ export function combosFromEvents(effective: readonly ActivityEvent[]): CombosSta
     else if (e.type === "combination_recent" || e.type === "worn") bump(key, e.localDate);
   }
   return { disliked, recent };
+}
+
+export interface WornFit {
+  /** The wear operation, so it can be undone ("Change fit"). */
+  operationId: string;
+  itemIds: string[];
+  outfitRef: string | null;
+  batchId: string | null;
+  swapped: boolean;
+}
+
+/**
+ * The fit recorded with "Wore this" on localDate (newest wins), unless it was undone.
+ * Today keeps showing it all day, even after its pieces go in the wash.
+ */
+export function wornFitOn(events: readonly ClientEvent[], localDate: string): WornFit | null {
+  const e = events.find((x) => x.type === "worn" && !x.cancelled && x.localDate === localDate && x.outfitItems.length > 0);
+  if (!e) return null;
+  const rows = events.filter((x) => x.operationId === e.operationId && x.type === "worn");
+  const swapped = rows.some((x) => {
+    const swaps = (x.payload as { swaps?: unknown } | null)?.swaps;
+    return Array.isArray(swaps) && swaps.length > 0;
+  });
+  return { operationId: e.operationId, itemIds: e.outfitItems, outfitRef: e.outfitRef, batchId: e.batchId, swapped };
 }
 
 export function isComplete(itemIds: readonly string[], items: Map<string, EligibilityItem>): boolean {

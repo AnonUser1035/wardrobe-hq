@@ -37,7 +37,6 @@ describe("inferKind", () => {
     ["Teal mesh running shoes", "", "runner"],
     ["Cream canvas low-top sneakers", "", "sneaker"],
     ["Tan leather belt with brass buckle", "", "belt"],
-    ["Gray wool socks", "", "socks"],
   ])("%s → %s", (description, category, expected) => {
     expect(k(description, category)).toBe(expected);
   });
@@ -53,7 +52,6 @@ describe("inferKind", () => {
     expect(k("Mystery item", "Suits and tailoring", "bottom")).toBe("pants");
     expect(k("Mystery item", "Suits and tailoring")).toBe("blazer");
     expect(k("Mystery item", "", "layer")).toBe("jacket");
-    expect(k("Mystery item", "", "socks")).toBe("socks");
     expect(k("Mystery item", "")).toBe("unknown");
   });
 

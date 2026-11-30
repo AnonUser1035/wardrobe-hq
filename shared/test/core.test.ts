@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTIVITY_COLUMNS, BATCH_COLUMNS, CANDIDATE_COLUMNS, replacementOptions, eligibilityMap } from "../src/index.ts";
+import { ACTIVITY_COLUMNS, BATCH_COLUMNS, CANDIDATE_COLUMNS, eligibilityMap, isLeftOutGarment, replacementOptions, wornFitOn, type ActivityColumn } from "../src/index.ts";
 import { fixtureCandidates, fixtureSheet } from "../../fixtures/test-sheet.ts";
 import { Harness } from "./harness.ts";
 
@@ -21,7 +21,7 @@ describe("availability is never assumed", () => {
 
   it("partially confirmed wardrobe shows only fully confirmed candidates", () => {
     const h = new Harness();
-    h.markAll("available", ["FX-T02", "FX-B01", "FX-F01", "FX-A01", "FX-A02"]);
+    h.markAll("available", ["FX-T02", "FX-B01", "FX-F01", "FX-A01"]);
     expect(h.eligibleIds("Safe")).toEqual(["S1"]);
     expect(h.buckets().Safe.waitingOnUnknown).toBe(2);
   });
@@ -90,7 +90,6 @@ describe("wore this", () => {
         { itemId: "FX-B01", after: "reusable" as const },
         { itemId: "FX-F01", after: "unchanged" as const },
         { itemId: "FX-A01", after: "unchanged" as const },
-        { itemId: "FX-A02", after: "dirty" as const },
       ],
     };
     expectWrite(h.op(wear));
@@ -104,13 +103,13 @@ describe("wore this", () => {
     // Jeans remain wearable, so candidates with them (but not the dirty tee) stay.
     expect(h.eligibleIds("Safe")).toEqual(["S2", "S3"]);
     // Recording a wear moves that exact combination to the back for recent_combo_days.
-    expect(h.state().combos.recent.map(([k]) => k)).toContain("FX-A01,FX-A02,FX-B01,FX-F01,FX-T02");
+    expect(h.state().combos.recent.map(([k]) => k)).toContain("FX-A01,FX-B01,FX-F01,FX-T02");
   });
 
   it("one dirty unit of a group with unknown quantity does not make the group unavailable", () => {
     const h = new Harness();
     h.markAll("available");
-    h.op({ type: "wear", items: [{ itemId: "FX-G01", after: "dirty" }, { itemId: "FX-B01", after: "reusable" }, { itemId: "FX-F02", after: "unchanged" }, { itemId: "FX-A02", after: "dirty" }] });
+    h.op({ type: "wear", items: [{ itemId: "FX-G01", after: "dirty" }, { itemId: "FX-B01", after: "reusable" }, { itemId: "FX-F02", after: "unchanged" }] });
     const g = h.item("FX-G01").state;
     expect(g.dirtyUnits).toBe(1);
     expect(g.quantity).toBeNull();
@@ -130,6 +129,102 @@ describe("wore this", () => {
     expect(h.item("FX-G01").state.availability).toBe("available");
     h.op({ type: "set_availability", reason: "closet", items: [{ itemId: "FX-G01", availability: "dirty", quantity: 1 }] });
     expect(h.item("FX-G01").state.availability).toBe("dirty");
+  });
+});
+
+describe("today's fit", () => {
+  const wear = (h: Harness, outfitRef: string, ids: string[]) =>
+    expectWrite(
+      h.op({
+        type: "wear",
+        outfitRef,
+        batchId: "TEST-B1",
+        items: ids.map((itemId) => ({ itemId, after: itemId.startsWith("FX-T") ? ("dirty" as const) : ("reusable" as const) })),
+      }),
+    );
+
+  it("stays on Today after Wore this, even though its tee went in the wash", () => {
+    const h = new Harness();
+    h.markAll("available");
+    expect(wornFitOn(h.state().recentEvents, h.today)).toBeNull();
+    const plan = wear(h, "TEST-B1-S1", ["FX-T02", "FX-B01", "FX-F01", "FX-A01"]);
+    const s = h.state();
+    expect(s.items.find((i) => i.id === "FX-T02")!.state.availability).toBe("dirty");
+    expect(wornFitOn(s.recentEvents, h.today)).toEqual({
+      operationId: plan.rows[0]!.operation_id,
+      itemIds: ["FX-A01", "FX-B01", "FX-F01", "FX-T02"],
+      outfitRef: "TEST-B1-S1",
+      batchId: "TEST-B1",
+      swapped: false,
+    });
+    // Not carried into the next day.
+    expect(wornFitOn(s.recentEvents, "2026-11-30")).toBeNull();
+  });
+
+  it("shows the newest fit worn that day, and goes away when the wear is undone", () => {
+    const h = new Harness();
+    h.markAll("available");
+    wear(h, "TEST-B1-S1", ["FX-T02", "FX-B01", "FX-F01", "FX-A01"]);
+    const second = wear(h, "TEST-B1-Y2", ["FX-H01", "FX-B02", "FX-F02"]);
+    expect(wornFitOn(h.state().recentEvents, h.today)?.outfitRef).toBe("TEST-B1-Y2");
+    h.op({ type: "undo", reversesOperationId: second.rows[0]!.operation_id });
+    expect(wornFitOn(h.state().recentEvents, h.today)?.outfitRef).toBe("TEST-B1-S1");
+  });
+});
+
+describe("socks and underwear are left out", () => {
+  it("never appear as items, in fits or in substitutions, and old rows for them raise no warnings", () => {
+    const h = new Harness();
+    h.snap.inventory!.push(["FX-U01", "Accessories", "Gray boxer briefs (fixture)", "Fine", "", "", "", "Owned", "2026-11-01", 5, 0, "None", ""]);
+    h.snap.candidates![4]![6] = JSON.stringify([{ replace: "FX-A02", with: ["FX-A02"] }, { replace: "FX-B01", with: ["FX-B02", "FX-A02"] }]);
+    const s = h.state();
+    const ids = s.items.map((i) => i.id);
+    expect(ids).not.toContain("FX-A02");
+    expect(ids).not.toContain("FX-U01");
+    expect(s.today.kind).toBe("today");
+    expect(s.today.candidates.flatMap((c) => c.itemIds)).not.toContain("FX-A02");
+    expect(s.today.candidates.find((c) => c.outfitId === "TEST-B1-Y1")!.substitutions).toEqual([{ replace: "FX-B01", with: ["FX-B02"] }]);
+    // Its Item Extras row used the retired "socks" slot; that is not an error.
+    expect(s.diagnostics).toEqual([]);
+  });
+
+  it("a fit worn with socks before still counts as the same fit without them", () => {
+    const h = new Harness();
+    const row = (n: number, itemId: string, after: string) => {
+      const v: Partial<Record<ActivityColumn, string>> = {
+        event_id: `old#${n}`,
+        operation_id: "old",
+        schema_version: "1",
+        recorded_at_utc: "2026-11-28T12:00:00Z",
+        occurred_at_utc: "2026-11-28T12:00:00Z",
+        local_date: "2026-11-28",
+        timezone: "America/New_York",
+        actor: "app",
+        event_type: "worn",
+        item_id: itemId,
+        availability_after: after,
+        outfit_items: "FX-A01,FX-A02,FX-B01,FX-F01,FX-T02",
+      };
+      return ACTIVITY_COLUMNS.map((c) => v[c] ?? "");
+    };
+    h.snap.activity!.push(row(1, "FX-T02", "dirty"), row(2, "FX-A02", "dirty"));
+    h.markAll("available");
+    expect(h.state().combos.recent.map(([k]) => k)).toContain("FX-A01,FX-B01,FX-F01,FX-T02");
+    expect(h.eligibleIds("Safe")).toEqual(["S2", "S3", "S1"]);
+    expect(h.state().diagnostics).toEqual([]);
+  });
+
+  it("judges by category or by the garment named first in the description", () => {
+    const left = (description: string, category = "Accessories") => isLeftOutGarment({ description, category });
+    expect(left("Gray ankle test socks")).toBe(true);
+    expect(left("Navy test socks; 6-pack")).toBe(true);
+    expect(left("Test boxer briefs (3-pack)")).toBe(true);
+    expect(left("White undershirt, V-neck", "Tops and jerseys")).toBe(true);
+    expect(left("Anything", "Socks and underwear")).toBe(true);
+    expect(left("Black sock sneakers", "Footwear")).toBe(false);
+    expect(left("White sneakers; wear with no-show socks", "Footwear")).toBe(false);
+    expect(left("Black test tee with back graphic", "Tops and jerseys")).toBe(false);
+    expect(left("Reversible black/brown test belt")).toBe(false);
   });
 });
 
@@ -252,7 +347,7 @@ describe("combination feedback", () => {
   it("disliking a combination hides only that exact combination, not its garments", () => {
     const h = new Harness();
     h.markAll("available");
-    h.op({ type: "combination_feedback", kind: "disliked", outfitItems: ["FX-A02", "FX-B01", "FX-F01", "FX-L01", "FX-T01"] });
+    h.op({ type: "combination_feedback", kind: "disliked", outfitItems: ["FX-B01", "FX-F01", "FX-L01", "FX-T01"] });
     expect(h.eligibleIds("Styled")).toEqual(["Y2", "Y3"]);
     expect(h.eligibleIds("Safe")).toEqual(["S1", "S2", "S3"]);
     expect(h.item("FX-T01").state.availability).toBe("available");
@@ -261,7 +356,7 @@ describe("combination feedback", () => {
   it("recently wore this moves the combination to the end for the configured days", () => {
     const h = new Harness();
     h.markAll("available");
-    h.op({ type: "combination_feedback", kind: "recent", outfitItems: ["FX-T02", "FX-B01", "FX-F01", "FX-A01", "FX-A02"] });
+    h.op({ type: "combination_feedback", kind: "recent", outfitItems: ["FX-T02", "FX-B01", "FX-F01", "FX-A01"] });
     expect(h.eligibleIds("Safe")).toEqual(["S2", "S3", "S1"]);
     const later = new Harness({ snap: structuredClone(h.snap), today: "2026-12-07" });
     later.snap.batches!.push(["TEST-B9", "ready", "1", "2026-12-07", "America/New_York", "2026-12-07T10:00:00Z", "9", "0", "", "test-fixture", ""]);

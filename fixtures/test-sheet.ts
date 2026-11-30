@@ -54,6 +54,8 @@ const ITEMS: Inv[] = [
   ["FX-F01", "Footwear", "White test sneakers with gum sole (fixture)", "Fine"],
   ["FX-F02", "Footwear", "Brown test boots with lug sole (fixture)", "Fine"],
   ["FX-A01", "Accessories", "Reversible black/brown test belt (fixture)", "Fine"],
+  // Socks are left out of the app; this row (still listed in fits, with the retired
+  // "socks" slot in Item Extras) checks that they are dropped everywhere.
   ["FX-A02", "Accessories", "White test socks (fixture group)", "Fine"],
   ["FX-R01", "Tops and jerseys", "Retired test tee (fixture)", "Tight fit", "Legacy"],
 ];

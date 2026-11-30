@@ -25,7 +25,6 @@ export type ArtKind =
   | "runner"
   | "boot"
   | "dressshoe"
-  | "socks"
   | "belt"
   | "accessory"
   | "unknown";
@@ -38,7 +37,7 @@ export interface ArtSpec {
   kind: ArtKind;
   /** Main body colour, `#rrggbb`. */
   primary: string;
-  /** Second tone: stripes/plaid/second panel for clothes, the sole for shoes, reverse side for belts, cuff band for socks. */
+  /** Second tone: stripes/plaid/second panel for clothes, the sole for shoes, reverse side for belts. */
   secondary?: string;
   /** Small marks: logos, graphics, side marks, stitching. */
   accent?: string;
@@ -81,7 +80,6 @@ export const ART_KINDS = [
   "runner",
   "boot",
   "dressshoe",
-  "socks",
   "belt",
   "accessory",
   "unknown",
@@ -107,7 +105,6 @@ export const ART_KIND_LABELS: Record<ArtKind, string> = {
   runner: "Running shoes",
   boot: "Boots / lug-sole shoes",
   dressshoe: "Dress shoes",
-  socks: "Socks",
   belt: "Belt",
   accessory: "Accessory",
   unknown: "Unknown",

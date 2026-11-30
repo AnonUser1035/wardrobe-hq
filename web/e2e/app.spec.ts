@@ -72,6 +72,32 @@ test("wore this keeps jeans available and washes the tee; a partial load restore
   await expect(page.locator(".row-title", { hasText: "White test tee" })).toHaveCount(0);
 });
 
+test("the fit you wore stays on Today, even after reload, until you change it", async ({ page }) => {
+  await confirmAllAvailable(page);
+  await fit(page, "Safe").getByRole("button", { name: "Wore this" }).click();
+  await page.getByRole("dialog", { name: "Wore this" }).getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "Wearing today" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "White test tee: details" })).toBeVisible();
+  await expect(page.getByRole("switch", { name: "White test tee available" })).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("tab", { name: "Safe" })).toHaveCount(0);
+  await expect(page.getByText("Saved what you wore")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Wearing today" })).toBeVisible();
+  await page.getByRole("button", { name: "Change fit" }).click();
+  await expect(page.getByText("Today's fit cleared")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Wore this" })).toHaveCount(3);
+  await expect(piece(page, "Safe", "White test tee")).toBeVisible();
+});
+
+test("socks are never part of a fit", async ({ page }) => {
+  await confirmAllAvailable(page);
+  await expect(piece(page, "Safe", "White test tee")).toBeVisible();
+  await expect(page.getByText(/socks/i)).toHaveCount(0);
+  await page.goto("#/closet");
+  await expect(page.getByRole("switch").first()).toBeVisible();
+  await expect(page.getByText(/socks/i)).toHaveCount(0);
+});
+
 test("a failed save is shown, rolled back, and can be retried without double-recording", async ({ page }) => {
   await confirmAllAvailable(page);
   await fetch(`${API}/__fail?method=append`, { method: "POST" });

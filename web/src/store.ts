@@ -250,8 +250,8 @@ export async function runOp(op: OperationRequest, opts: RunOptions): Promise<Run
   }
 }
 
-export async function undo(operationId: string, label: string): Promise<RunResult> {
-  return runOp(makeOp({ type: "undo", reversesOperationId: operationId }), { label: `Undid: ${label}` });
+export async function undo(operationId: string, label: string, opts: Partial<RunOptions> = {}): Promise<RunResult> {
+  return runOp(makeOp({ type: "undo", reversesOperationId: operationId }), { label: `Undid: ${label}`, ...opts });
 }
 
 /* -------------------------------------------------------- session state */

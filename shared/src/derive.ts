@@ -160,7 +160,7 @@ export function deriveStates(model: Model): DeriveResult {
     if (!AVAILABILITY_EVENTS.has(e.type) || !e.itemId) continue;
     const s = states.get(e.itemId);
     if (!s) {
-      diagnostics.push({ tab: "Activity", row: e.rowNumber, level: "warning", message: `Event for unknown item ${e.itemId} ignored.` });
+      if (!model.leftOut.has(e.itemId)) diagnostics.push({ tab: "Activity", row: e.rowNumber, level: "warning", message: `Event for unknown item ${e.itemId} ignored.` });
       continue;
     }
     if (e.type === "worn") {

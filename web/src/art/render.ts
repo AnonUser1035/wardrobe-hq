@@ -529,33 +529,7 @@ function drawShoe(spec: ArtSpec, c: Palette, id: string): string {
   return out;
 }
 
-// ---------- socks, belt, other ----------
-
-function drawSocks(c: Palette, id: string): string {
-  const sock = "M37 6 L63 6 L63 53 Q63 61 70.5 64 L86.5 70.5 Q95.5 74.5 92.5 83.5 Q89 91.5 79 89 L44 80.5 Q34.5 78 36.8 66 Z";
-  const band = c.s ?? c.t ?? c.rib;
-  const patch = shade(c.p, c.light ? -0.1 : 0.1);
-  const one = (dx: number, dy: number, fill: string, cid: string) => {
-    const t = `transform="translate(${dx} ${dy})"`;
-    let ribs = "";
-    for (let x = 40; x < 62; x += 3.3) ribs += `M${x.toFixed(1)} 7.5 L${x.toFixed(1)} 15.5 `;
-    return (
-      `<g ${t}>` +
-      fillPath(sock, fill, c.o) +
-      clipped(
-        cid,
-        sock,
-        fillPath("M30 62 Q33 80 46 82 L48.5 72 Q41.5 70.5 41.5 62 Z", patch, c.o, 0.9) +
-          fillPath("M88 68 Q99 74 94 86 Q90 94 78 92 L82 79 Z", patch, c.o, 0.9) +
-          fillPath("M30 4 L70 4 L70 17 L30 17 Z", band, c.o, 1),
-      ) +
-      strokePath(ribs, c.detail, 0.8, 0.3) +
-      fillPath(sock, "none", c.o) +
-      `</g>`
-    );
-  };
-  return groundShadow(62, 92, 30) + one(-9, -2, shade(c.p, c.light ? -0.07 : 0.07), `${id}k`) + one(2, 3, c.p, `${id}m`);
-}
+// ---------- belt, other ----------
 
 function drawBelt(c: Palette): string {
   const strap = "M27 43 L88 43 Q95 43 95 50 Q95 57 88 57 L27 57 Z";
@@ -619,7 +593,6 @@ export function renderGarmentSvg(spec: ArtSpec, opts: { size?: number; title?: s
   if (TOPS.has(kind)) body = drawTop(spec, c, id);
   else if (BOTTOMS.has(kind)) body = drawBottom(spec, c, id);
   else if (SHOES.has(kind)) body = drawShoe(spec, c, id);
-  else if (kind === "socks") body = drawSocks(c, id);
   else if (kind === "belt") body = drawBelt(c);
   else if (kind === "accessory") body = drawAccessory(c);
   else body = drawUnknown(c);

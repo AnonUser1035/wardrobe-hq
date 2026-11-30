@@ -167,10 +167,13 @@ function parseSubstitutions(text: string, itemIds: string[], model: Model): Subs
   for (const entry of p.value) {
     if (!entry || typeof entry !== "object") return "substitution entry is not an object";
     const e = entry as Record<string, unknown>;
+    if (typeof e.replace === "string" && model.leftOut.has(e.replace)) continue;
     if (typeof e.replace !== "string" || !itemIds.includes(e.replace)) return `substitution replaces an item not in the outfit`;
     if (!Array.isArray(e.with) || e.with.length === 0 || !e.with.every((w) => typeof w === "string")) return "substitution 'with' must be a list of IDs";
-    for (const w of e.with as string[]) if (!model.items.has(w)) return `substitution references unknown item ID ${w}`;
-    out.push({ replace: e.replace, with: e.with as string[], ...(typeof e.note === "string" ? { note: e.note } : {}) });
+    const withIds = (e.with as string[]).filter((w) => !model.leftOut.has(w));
+    for (const w of withIds) if (!model.items.has(w)) return `substitution references unknown item ID ${w}`;
+    if (withIds.length === 0) continue;
+    out.push({ replace: e.replace, with: withIds, ...(typeof e.note === "string" ? { note: e.note } : {}) });
   }
   return out;
 }
