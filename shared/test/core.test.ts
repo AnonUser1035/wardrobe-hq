@@ -355,6 +355,16 @@ describe("batches", () => {
     expect(fs.today.problem?.status).toBe("failed");
   });
 
+  it("accepts dates that Google Sheets reformatted when ChatGPT typed them", () => {
+    const h = new Harness();
+    h.snap.batches = [[...BATCH_COLUMNS], ["TEST-B7", "ready", 1, "11/29/2026", "America/New_York", "2026-11-29 10:00:00", 9, 0, "", "chatgpt-scheduled", ""]];
+    h.snap.candidates = [[...CANDIDATE_COLUMNS], ...fixtureCandidates("TEST-B7").slice(1)];
+    const s = h.state();
+    expect(s.today.kind).toBe("today");
+    expect(s.today.batch?.intendedLocalDate).toBe("2026-11-29");
+    expect(s.today.batch?.generatedAtUtc).toBe("2026-11-29T10:00:00Z");
+  });
+
   it("reads new ready data without any app change", () => {
     const h = new Harness();
     h.snap.batches!.push(["TEST-B4", "ready", "1", "2026-11-29", "America/New_York", "2026-11-29T12:00:00Z", "9", "0", "", "test-fixture", ""]);

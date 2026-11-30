@@ -45,6 +45,8 @@ import {
   isNonNegativeInt,
   isPositiveInt,
   isTimezone,
+  normalizeLocalDate,
+  normalizeUtc,
   parseJson,
   splitIds,
 } from "./util.ts";
@@ -353,9 +355,9 @@ export function parseSnapshot(snapshot: SheetSnapshot): Model {
             batchId: r.get("batch_id"),
             status: r.get("status"),
             schemaVersion: r.get("schema_version"),
-            intendedLocalDate: r.get("intended_local_date"),
+            intendedLocalDate: normalizeLocalDate(r.raw("intended_local_date")),
             timezone: r.get("timezone"),
-            generatedAtUtc: r.get("generated_at_utc"),
+            generatedAtUtc: normalizeUtc(r.raw("generated_at_utc")),
             expectedOutfitCount: r.get("expected_outfit_count"),
             expectedInsightCount: r.get("expected_insight_count"),
             contextSummary: r.get("context_summary"),
@@ -393,7 +395,7 @@ export function parseSnapshot(snapshot: SheetSnapshot): Model {
           text: r.get("text"),
           evidence: r.get("evidence"),
           confidence: r.get("confidence"),
-          generatedAtUtc: r.get("generated_at_utc"),
+          generatedAtUtc: normalizeUtc(r.raw("generated_at_utc")),
           rowNumber: r.rowNumber,
         }));
 

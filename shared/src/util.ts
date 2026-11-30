@@ -111,3 +111,36 @@ export function isNonNegativeInt(value: string): boolean {
 export function uniq<T>(values: Iterable<T>): T[] {
   return [...new Set(values)];
 }
+
+/**
+ * Sheets often turns a typed "2026-11-30" into a date cell, which then reads back as
+ * "11/30/2026" (or a serial number). Accept those for dates written by other writers.
+ */
+export function normalizeLocalDate(value: unknown): string {
+  if (typeof value === "number" && value > 20000 && value < 80000) {
+    return new Date(Date.UTC(1899, 11, 30) + Math.floor(value) * 86_400_000).toISOString().slice(0, 10);
+  }
+  const s = cellString(value);
+  if (LOCAL_DATE.test(s)) return s;
+  const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+  if (us) return `${us[3]}-${us[1]!.padStart(2, "0")}-${us[2]!.padStart(2, "0")}`;
+  const ymd = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(s);
+  if (ymd) return `${ymd[1]}-${ymd[2]!.padStart(2, "0")}-${ymd[3]!.padStart(2, "0")}`;
+  return s;
+}
+
+/** Same for UTC timestamps: "2026-11-30 11:55:00" or "11/30/2026 11:55:00" (read as UTC) become ISO. */
+export function normalizeUtc(value: unknown): string {
+  if (typeof value === "number" && value > 20000 && value < 80000) {
+    return new Date(Date.UTC(1899, 11, 30) + value * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  }
+  const s = cellString(value);
+  if (isIsoUtc(s)) return s;
+  const m = /^(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+  if (m) {
+    const date = normalizeLocalDate(m[1]);
+    const iso = `${date}T${m[2]!.padStart(2, "0")}:${m[3]}:${m[4] ?? "00"}Z`;
+    if (isIsoUtc(iso)) return iso;
+  }
+  return s;
+}
