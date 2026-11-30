@@ -24,6 +24,8 @@
   --figure-line: #c3c8d0;
   --on-ink: #ffffff;
   --care-bg: #ffffff;
+  --rinse-on-woven: #a9c0ff;
+  --alert-strong: #8f1f18;
   --art-line: #2b2e35;
   --radius: 14px;
   --radius-s: 10px;
@@ -75,14 +77,14 @@ body {
   line-height: 1.4;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
-  caret-color: var(--rinse);
+  caret-color: var(--ink);
 }
 ::selection {
-  background: var(--rinse-tape);
+  background: var(--tape-2);
   color: var(--ink);
 }
 :focus-visible {
-  outline: 2px solid var(--rinse);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -268,7 +270,7 @@ code {
   left: calc(100% + 2px);
   font-size: 0.68rem;
   font-weight: 700;
-  color: #a9c0ff;
+  color: var(--rinse-on-woven);
   font-variant-numeric: tabular-nums;
 }
 
@@ -521,7 +523,7 @@ input[type="checkbox"] {
   outline: none;
 }
 .search:focus-within {
-  outline: 2px solid var(--rinse);
+  outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
 details summary {
@@ -1151,22 +1153,21 @@ button.list-row {
   flex: 1;
 }
 .toast.error {
-  background: #8f1f18;
-  color: #fff;
+  background: var(--alert-strong);
+  color: var(--thread);
 }
 .toast-action {
   border: none;
   background: transparent;
-  color: #a9c0ff;
+  color: var(--thread);
   font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   min-height: 44px;
   padding: 0 10px;
   cursor: pointer;
 }
-.toast.error .toast-action {
-  color: #fff;
-  text-decoration: underline;
-}
+
 .toast-close {
   border: none;
   background: transparent;
@@ -1224,4 +1225,10 @@ button.list-row {
 }
 .bad-text {
   color: var(--alert);
+}
+
+/* On the woven band (tab bar, toasts) the focus ring is drawn in thread so it stays visible. */
+.tabs :focus-visible,
+.toast :focus-visible {
+  outline-color: var(--thread);
 }
