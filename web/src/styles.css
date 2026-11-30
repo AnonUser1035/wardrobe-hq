@@ -1229,21 +1229,27 @@ button.list-row {
 
 /* ------------------------------------------------------------- settings */
 
-/* Each settings section is an inset grouped panel with a small title. */
+/* Settings: a small grey title above each inset grouped panel, like the other screens. */
+.settings-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.settings-block > .group-title {
+  margin: 0 4px;
+}
 .settings-section {
   background: var(--surface);
   border-radius: 12px;
-  padding: 12px 14px 14px;
+  padding: 12px 14px;
 }
-.settings-section > h2,
-.settings-section > summary {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--ink-2);
-  min-height: 28px;
+.settings-row + .settings-row {
+  border-top: 1px solid var(--rule);
 }
-.settings-section > summary {
-  min-height: 32px;
+.settings-section summary,
+.row-summary {
+  font-weight: 400;
+  font-size: 1rem;
 }
 .bad-text {
   color: var(--ink);

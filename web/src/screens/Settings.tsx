@@ -13,8 +13,9 @@ export function Settings() {
   const profile = tokenProfile(token);
   return (
     <div className="stack">
-      <section className="stack-s settings-section">
-        <h2>Account</h2>
+      <section className="settings-block">
+        <h2 className="group-title">Account</h2>
+        <div className="stack-s settings-section">
         <p>
           Signed in{profile.email ? ` as ${profile.email}` : ""}. Data loaded {loadedAt ? relativeAgo(loadedAt) : "—"}.
         </p>
@@ -26,12 +27,14 @@ export function Settings() {
             Sign out
           </button>
         </div>
+        </div>
       </section>
 
       <SheetSetup ready={d.setup.ready} />
 
-      <section className="stack-s settings-section">
-        <h2>Outfit preferences</h2>
+      <section className="settings-block">
+        <h2 className="group-title">Outfit preferences</h2>
+        <div className="stack-s settings-section">
         <RecentDays value={d.settings.recentComboDays} updatedAt={d.settings.updatedAt[SETTING_KEYS.recentComboDays] ?? null} />
         <AfterWearDefaults value={d.settings.afterWearByCategory} updatedAt={d.settings.updatedAt[SETTING_KEYS.afterWearByCategory] ?? null} />
         {d.settings.bucketDefinitions && (
@@ -47,11 +50,15 @@ export function Settings() {
         <p className="muted small">
           Tracking started: {d.settings.trackingStartedAtUtc ? formatInstant(d.settings.trackingStartedAtUtc, { weekday: "short", month: "short", day: "numeric" }) : "not yet (starts with your first change)"}.
         </p>
+        </div>
       </section>
 
       <BatchTools />
 
-      <details className="settings-section">
+      <section className="settings-block">
+        <h2 className="group-title">History</h2>
+        <div className="settings-section">
+      <details className="settings-row">
         <summary>Recent batches</summary>
         {d.batches.length === 0 ? (
           <p className="muted small">No batches in the sheet yet.</p>
@@ -72,8 +79,8 @@ export function Settings() {
       </details>
 
       {d.diagnostics.length > 0 && (
-        <details className="settings-section">
-          <summary>Sheet diagnostics · {d.diagnostics.length}</summary>
+        <details className="settings-row">
+          <summary>Sheet diagnostics</summary>
           <ul className="plain history">
             {d.diagnostics.slice(0, 40).map((x, i) => (
               <li key={i}>
@@ -87,12 +94,16 @@ export function Settings() {
           </ul>
         </details>
       )}
+        </div>
+      </section>
 
-      <section className="stack-s settings-section">
-        <h2>About</h2>
+      <section className="settings-block">
+        <h2 className="group-title">About</h2>
+        <div className="stack-s settings-section">
         <p className="muted small">
           Wardrobe HQ {APP_VERSION}. Your data stays in your Google Sheet. Clothing pictures are drawn from each description, not photos.
         </p>
+        </div>
       </section>
     </div>
   );
@@ -103,7 +114,7 @@ function RecentDays({ value, updatedAt }: { value: number; updatedAt: string | n
   useEffect(() => setV(value), [value]);
   return (
     <div className="stepper-row">
-      <span className="grow">Hide fits you wore recently for</span>
+      <span className="grow">Hide recent fits for</span>
       <button className="icon-btn" aria-label="Fewer days" disabled={v <= 0} onClick={() => setV(v - 1)}>
         <Icon name="minus" />
       </button>
@@ -126,7 +137,7 @@ function AfterWearDefaults({ value, updatedAt }: { value: Record<string, string>
   const changed = JSON.stringify(draft) !== JSON.stringify(value);
   return (
     <details>
-      <summary>After wearing, by category</summary>
+      <summary className="row-summary">After wearing, by category</summary>
       <div className="stack-s">
         {Object.keys(draft).map((cat) => (
           <label key={cat} className="field inline">
@@ -187,8 +198,9 @@ function SheetSetup({ ready }: { ready: boolean }) {
     }
   };
   return (
-    <section className="stack-s settings-section">
-      <h2>Sheet setup</h2>
+    <section className="settings-block">
+      <h2 className="group-title">Sheet setup</h2>
+      <div className="stack-s settings-section">
       {!preview && !error && (
         <>
           <p className="muted small">{ready ? "Your sheet is set up." : "Checking what the sheet needs…"}</p>
@@ -220,6 +232,7 @@ function SheetSetup({ ready }: { ready: boolean }) {
           )}
         </>
       )}
+      </div>
     </section>
   );
 }
@@ -270,10 +283,11 @@ function BatchTools() {
     }
   };
   return (
-    <section className="stack-s settings-section">
-      <h2>Import and export</h2>
+    <section className="settings-block">
+      <h2 className="group-title">Import and export</h2>
+      <div className="stack-s settings-section">
       <details>
-        <summary>Import a batch (manual fallback)</summary>
+        <summary className="row-summary">Import a batch (manual fallback)</summary>
         <div className="stack-s">
           <p className="muted small">Paste batch JSON from ChatGPT (format in docs/data-contract.md). It's validated before anything is written, then published as draft → rows → ready.</p>
           <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder='{"batch": {...}, "candidates": [...], "insights": [...]}' aria-label="Batch JSON" />
@@ -302,6 +316,7 @@ function BatchTools() {
       <button className="btn" onClick={() => void exportAll()}>
         Download full export (JSON)
       </button>
+      </div>
     </section>
   );
 }

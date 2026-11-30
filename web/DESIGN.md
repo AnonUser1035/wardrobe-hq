@@ -1,380 +1,360 @@
 ---
 name: Wardrobe HQ
-description: Today's outfit as one dressed figure, with live availability told in two care-label glyphs.
+description: Today's outfit as one dressed figure in a calm native phone-app frame, with one italic serif voice for titles.
 colors:
-  label-ink: "#16181d"
-  ink-secondary: "#5a5f6b"
-  ink-tertiary: "#737883"
-  rinse-blue: "#2f5fd0"
-  rinse-tape: "#e4ebfa"
-  rinse-on-woven: "#a9c0ff"
-  ground: "#f3f4f6"
-  label-tape: "#ffffff"
-  tape-recessed: "#e9ebef"
-  rule: "#d9dce2"
-  woven-black: "#141518"
-  thread: "#eceae4"
-  thread-dim: "#9d9b95"
-  stage-safe: "#e8ebef"
-  stage-styled: "#e5ebe6"
-  stage-wildcard: "#ece6ee"
-  figure-line: "#c3c8d0"
-  art-line: "#2b2e35"
+  ink: "#1c1c1e"
+  ink-secondary: "#48484a"
+  ink-tertiary: "#737378"
   on-ink: "#ffffff"
-  alert: "#b3261e"
-  alert-tape: "#fbe9e7"
-  alert-strong: "#8f1f18"
+  wash-navy: "#23406e"
+  ground: "#f3f3f5"
+  surface: "#ffffff"
+  fill: "#e8e8ec"
+  rule: "#e2e2e6"
+  press: "rgb(28 28 30 / 0.06)"
+  art-line: "#2b2e35"
+  figure-line: "#c4c4ca"
+  seg-thumb: "#ffffff"
+  scrim: "rgb(10 12 16 / 40%)"
+  ink-dark: "#f2f2f4"
+  ink-secondary-dark: "#c3c4c9"
+  ink-tertiary-dark: "#8e8f95"
+  on-ink-dark: "#0f1013"
+  wash-navy-dark: "#a4bae6"
+  ground-dark: "#0f1013"
+  surface-dark: "#1c1d21"
+  fill-dark: "#2a2b31"
+  rule-dark: "#2c2d33"
+  press-dark: "rgb(242 242 244 / 0.07)"
+  art-line-dark: "#8b909b"
+  figure-line-dark: "#3d3e45"
+  seg-thumb-dark: "#44454c"
 typography:
-  headline:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 700
+  display:
+    fontFamily: "Newsreader, \"Newsreader Fallback\", Georgia, \"Times New Roman\", serif"
+    fontSize: "1.8rem"
+    fontWeight: 400
     lineHeight: 1.15
-    letterSpacing: "-0.02em"
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "Newsreader, \"Newsreader Fallback\", Georgia, \"Times New Roman\", serif"
+    fontSize: "1.5rem"
+    fontWeight: 400
+    lineHeight: 1.15
   title:
     fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
-    fontSize: "1.2rem"
-    fontWeight: 650
+    fontSize: "1.15rem"
+    fontWeight: 600
+    lineHeight: 1.25
     letterSpacing: "-0.01em"
-  title-small:
-    fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 650
   body:
     fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
     fontSize: "17px"
     fontWeight: 400
     lineHeight: 1.4
-  control:
+  body-small:
     fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
-    fontSize: "0.95rem"
-    fontWeight: 600
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.4
   label:
     fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
     fontSize: "0.85rem"
-    fontWeight: 600
-  label-id:
+    fontWeight: 500
+    lineHeight: 1.4
+  label-meta:
     fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
-    fontSize: "0.78rem"
+    fontSize: "0.8rem"
     fontWeight: 400
-    fontFeature: "\"tnum\" 1"
-  tab-label:
+    fontFeature: "tnum"
+  label-tab:
     fontFamily: "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", system-ui, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
     fontSize: "0.72rem"
-    fontWeight: 600
+    fontWeight: 500
 rounded:
-  inner: "9px"
-  sm: "10px"
-  control: "12px"
-  md: "14px"
-  sheet: "20px"
-  stage: "22px"
-  round: "50%"
+  panel: "14px"
+  group: "12px"
+  control: "10px"
+  seg-track: "9px"
+  seg-thumb: "7px"
 spacing:
-  xxs: "4px"
-  xs: "8px"
-  sm: "10px"
-  md: "12px"
+  hair: "2px"
+  xs: "4px"
+  sm: "8px"
+  md: "10px"
+  lg: "14px"
   gutter: "16px"
-  lg: "20px"
-  xl: "24px"
+  xl: "20px"
   tap: "44px"
   bar: "58px"
 components:
   button-primary:
-    backgroundColor: "{colors.label-ink}"
+    backgroundColor: "{colors.ink}"
     textColor: "{colors.on-ink}"
-    typography: "{typography.control}"
     rounded: "{rounded.control}"
     padding: "0 18px"
     height: "{spacing.tap}"
+  button-primary-active:
+    backgroundColor: "{colors.ink-secondary}"
+  button-primary-disabled:
+    backgroundColor: "{colors.fill}"
+    textColor: "{colors.ink-tertiary}"
   button-secondary:
-    backgroundColor: "{colors.label-tape}"
-    textColor: "{colors.label-ink}"
-    typography: "{typography.control}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.control}"
     padding: "0 18px"
     height: "{spacing.tap}"
   button-secondary-active:
-    backgroundColor: "{colors.tape-recessed}"
+    backgroundColor: "{colors.fill}"
   button-quiet:
-    textColor: "{colors.label-ink}"
-    typography: "{typography.control}"
+    textColor: "{colors.ink-secondary}"
     rounded: "{rounded.control}"
-    padding: "0 10px"
+    padding: "0 6px"
     height: "{spacing.tap}"
   button-small:
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.control}"
     padding: "0 12px"
     height: "36px"
   icon-button:
     rounded: "{rounded.control}"
     size: "{spacing.tap}"
-  care-toggle-rack:
-    backgroundColor: "{colors.label-tape}"
-    textColor: "{colors.label-ink}"
+  care-toggle:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.control}"
     size: "{spacing.tap}"
   care-toggle-wash:
-    backgroundColor: "{colors.rinse-tape}"
-    textColor: "{colors.rinse-blue}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.wash-navy}"
     rounded: "{rounded.control}"
     size: "{spacing.tap}"
   care-toggle-unconfirmed:
     textColor: "{colors.ink-tertiary}"
-    rounded: "{rounded.control}"
-    size: "{spacing.tap}"
-  rail-care:
-    backgroundColor: "{colors.label-tape}"
-    textColor: "{colors.label-ink}"
-    rounded: "{rounded.round}"
-    size: "{spacing.tap}"
   segmented:
-    backgroundColor: "{colors.tape-recessed}"
+    backgroundColor: "{colors.fill}"
     textColor: "{colors.ink-secondary}"
-    rounded: "11px"
-    padding: "3px"
-  segmented-on:
-    backgroundColor: "{colors.label-tape}"
-    textColor: "{colors.label-ink}"
-    rounded: "{rounded.inner}"
-    height: "38px"
-  style-tab:
-    textColor: "{colors.ink-tertiary}"
-    typography: "{typography.control}"
-    rounded: "{rounded.sm}"
-    height: "{spacing.tap}"
-  style-tab-selected:
-    textColor: "{colors.label-ink}"
+    rounded: "{rounded.seg-track}"
+    padding: "2px"
+  segmented-selected:
+    backgroundColor: "{colors.seg-thumb}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.seg-thumb}"
+    height: "36px"
   input:
-    backgroundColor: "{colors.label-tape}"
-    textColor: "{colors.label-ink}"
-    rounded: "{rounded.sm}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
     padding: "10px 12px"
     height: "{spacing.tap}"
-  search:
-    backgroundColor: "{colors.tape-recessed}"
+  search-field:
+    backgroundColor: "{colors.fill}"
     textColor: "{colors.ink-tertiary}"
     rounded: "{rounded.control}"
-    padding: "0 12px"
-  tab-bar:
-    backgroundColor: "{colors.woven-black}"
-    textColor: "{colors.thread-dim}"
-    typography: "{typography.tab-label}"
-    height: "{spacing.bar}"
-  tab-bar-active:
-    textColor: "{colors.thread}"
-  stage-safe:
-    backgroundColor: "{colors.stage-safe}"
-    rounded: "{rounded.stage}"
-  stage-styled:
-    backgroundColor: "{colors.stage-styled}"
-    rounded: "{rounded.stage}"
-  stage-wildcard:
-    backgroundColor: "{colors.stage-wildcard}"
-    rounded: "{rounded.stage}"
-  group:
-    backgroundColor: "{colors.label-tape}"
-    rounded: "{rounded.md}"
-    padding: "2px 16px"
-  notice:
-    backgroundColor: "{colors.tape-recessed}"
-    rounded: "{rounded.sm}"
-    padding: "12px 14px"
-  notice-error:
-    backgroundColor: "{colors.alert-tape}"
+    padding: "0 10px"
+  list-group:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.group}"
+    padding: "0 14px"
+  list-row:
+    textColor: "{colors.ink}"
+    padding: "8px 0"
+    height: "64px"
+  stage:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.panel}"
+    height: "clamp(380px, 58dvh, 600px)"
   sheet:
-    backgroundColor: "{colors.label-tape}"
-    textColor: "{colors.label-ink}"
-    rounded: "{rounded.sheet}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.panel}"
   toast:
-    backgroundColor: "{colors.woven-black}"
-    textColor: "{colors.thread}"
-    rounded: "{rounded.md}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.on-ink}"
+    rounded: "{rounded.group}"
     padding: "6px 6px 6px 16px"
     height: "52px"
-  toast-error:
-    backgroundColor: "{colors.alert-strong}"
-    textColor: "{colors.thread}"
+  tab-bar:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink-tertiary}"
+    typography: "{typography.label-tab}"
+    height: "{spacing.bar}"
+  tab-bar-active:
+    textColor: "{colors.ink}"
 ---
 
 # Design System: Wardrobe HQ
 
 ## Overview
 
-**Creative North Star: "The Garment Care Label"**
+**Creative North Star: "The Fitting Room in a Phone"**
 
-Wardrobe HQ is built from the materials of the label sewn into a collar: cool white label tape, plain printed ink, a woven black band stitched along one edge, and a tiny vocabulary of care symbols that say everything about how a garment is doing. The app is used one-handed in front of a closet, so the system is quiet and dense in the way a label is dense. It says little, every mark carries meaning, and there is almost no decoration.
+Wardrobe HQ looks like an app that shipped with the phone: a light grey ground, white panels with moderate corners, system sans on everything you can tap, iOS segmented controls and inset grouped lists. Into that quiet native frame goes exactly one borrowed voice, the italic Newsreader serif from the owner's personal site, used for screen and sheet titles only. The result sits deliberately between two rejected extremes the owner named: not "bubbly" pills and tinted strips, and not a letterhead restyle with serif on every control.
 
-The ground is a cool near-white tape (never cream). Type is the system sans, set like label print, with garment IDs in tabular figures. Black ink is reserved for what you can act on. One blue, rinse blue, means "in the wash". Garment state is spoken with two care glyphs, a hanger for on the rack and a washtub for in the wash, and anything unconfirmed falls back to a dashed outline. The woven tab bar sits at the bottom with off-white thread type and a dashed stitch line just inside its top edge.
+The centre of gravity is the Today stage: one white rounded panel holding one dressed figure, garments drawn as flat SVG illustrations over a faint body outline, with availability controls in rails at either side. Everything else on screen is subordinate to that figure. Density is low and deliberate: few boxes, little text, one decision per screen.
 
-The Today screen's dressed figure is the signature: one whole person per stage, each garment drawn where it is worn over a hairline body outline, with the care toggles on side rails beside it. Each style (Safe, Styled, Wildcard) gets its own faint stage tint. Dark mode keeps the same structure, with ink and tape inverted and the woven band going deeper than the ground.
+Colour is almost absent. Ink is the only action colour; a single navy means "in the wash" and nothing else. State is always shown in line form (a hanger or a washtub glyph, a dashed outline) so it never depends on hue alone. Dark mode mirrors every role.
 
 **Key Characteristics:**
-- Cool label-tape ground, plain system-sans label print, tabular IDs.
-- Ink black is the only action colour; rinse blue is the only garment-state colour.
-- State is carried by care glyphs and line form (solid, dashed), never by hue alone.
-- A woven black tab bar with thread-coloured type and a dashed seam.
-- Flat surfaces separated by tone and hairline rules; shadow only where something floats.
-- Generous 44px touch targets throughout; a single 560px column.
+- Native phone-app structure: grey ground, white panels, hairline rules, 44px tap targets.
+- One serif voice: italic Newsreader 400 for screen titles, sheet titles and empty-stage titles.
+- Ink (#1c1c1e) is the only action colour; navy is reserved for "in the wash".
+- Care glyphs (hanger, washtub) carry availability state as line drawings.
+- Flat surfaces; shadow only on the segmented thumb and the toast.
+- Mixed corners: 14px panels, 12px groups, 10px controls, 9/7px segmented.
 
 ## Colors
 
-A cool, nearly colourless label palette: tape whites and greys, one ink, one rinse blue, and a woven black band, with faint per-style tints on the stage.
+A neutral greyscale with a single functional navy; colour in the UI chrome is a signal, never decoration. Garment illustrations are the only place colour runs free.
 
 ### Primary
-- **Label Ink** (label-ink): All primary text and every actionable fill. The primary button, the selected style tab's underline, checkbox accent and spinner head all use it. In dark mode it inverts to a near-white (#eef0f3) and the primary button's text becomes the dark ground (on-ink #0f1013).
+- **Ink** (`ink`): the only action colour. Fills the primary button ("Wore this"), the toast, the active tab, the active style-tab underline, the focus ring, checkbox accents and the available care glyph. In dark mode it inverts to near-white (`ink-dark`) and primary buttons read light-on-dark with `on-ink-dark` text.
 
 ### Secondary
-- **Rinse Blue** (rinse-blue) with **Rinse Tape** (rinse-tape): The single state colour, and it means only "in the wash". A garment in the wash shows its washtub glyph in rinse blue on a rinse-tape chip. Dark mode lifts it to #8eaeff on #1d2740.
-- **Rinse on Woven** (rinse-on-woven): The lighter rinse used on the woven black band, for the count of garments in the wash next to the Laundry tab. It is the same value in both modes because the band is always dark.
+- **Wash Navy** (`wash-navy`): means "in the wash" and only that. It colours the washtub care toggle (glyph and border), the laundry count beside the Laundry tab, and the dashed outline around a swapped piece on the stage. Dark mode lifts it to a soft periwinkle (`wash-navy-dark`) for contrast.
 
 ### Neutral
-- **Ground** (ground): The app background behind everything, including the sticky top bar.
-- **Label Tape** (label-tape): Raised surfaces: secondary buttons, inputs, care toggles, grouped lists, sheets.
-- **Recessed Tape** (tape-recessed): Wells and tracks: segmented control track, search field, notices, offline bar, pressed state of secondary buttons.
-- **Rule** (rule): 1px hairlines between list rows, settings sections and sheet footers; the borders of tape controls; the sheet grip.
-- **Ink Secondary / Tertiary** (ink-secondary, ink-tertiary): Secondary text (rail names, field labels, header icons) and tertiary text (IDs, meta lines, unselected style tabs, dashed unconfirmed outlines).
-- **Woven Black** (woven-black) with **Thread** and **Thread Dim** (thread, thread-dim): The tab bar and toasts. Active tab and toast text in thread; inactive tabs and the dashed seam in thread-dim.
-- **Stage Tints** (stage-safe, stage-styled, stage-wildcard): The background of each style's figure stage: cool grey, a faint sage, a faint mauve. Tints only, never saturated.
-- **Figure Line** (figure-line): The hairline body outline the garments are worn over.
-- **Art Line** (art-line): Outline colour of every generated garment illustration, inherited as currentColor. In dark mode it is a mid grey (#646975), not a light line, so outlines don't glow against the dark stage.
-- **Alert** (alert, alert-tape, alert-strong): Error notices and destructive or failed text only, never a garment state. Alert Strong is the error toast's fill, with thread text, in both modes.
+- **Ground** (`ground`): the page, the sticky top bar and the tab bar.
+- **Surface** (`surface`): every panel: the stage, list groups, sheets, inputs, secondary buttons, care toggles.
+- **Fill** (`fill`): recessed wells: segmented tracks, the search field, the offline bar, disabled primary buttons, text selection.
+- **Rule** (`rule`): hairline separators, button and toggle borders, the sheet grip, the tab-bar top edge.
+- **Ink Secondary** (`ink-secondary`): supporting text, field labels, group titles, rail labels, inactive segment text.
+- **Ink Tertiary** (`ink-tertiary`): meta text, placeholders, inactive tabs, quiet icons, the unconfirmed care toggle's dashed border.
+- **Press** (`press`): the translucent pressed state on icon buttons.
+- **Art Line** (`art-line`): outline colour of every garment illustration (through `currentColor` on `.art`).
+- **Figure Line** (`figure-line`): the faint mannequin outline behind the dressed figure.
+- **Scrim** (`scrim`): the sheet backdrop, same in both schemes.
 
 ### Named Rules
-**The One Ink Rule.** Label ink is the only fill for an actionable control. Nothing else is filled black, and no other hue is used to mean "press this".
+**The One Action Colour Rule.** Anything you can act on is ink, white-with-a-rule, or plain text. No second accent is ever introduced for buttons, links or selection.
 
-**The Rinse Means Wash Rule.** Rinse blue means "in the wash" and nothing else: the washtub care toggle, and the count of garments in the wash on the tab bar (rinse-on-woven). Focus, caret and selection use ink and tape, never rinse.
+**The Wash Means Navy Rule.** Navy appears only where something is in the wash (toggle, count, swapped outline). If a navy element does not mean "in the wash", it is wrong.
 
-**The Never Cream Rule.** The ground and tapes stay cool and neutral. Warmth appears only in the thread colour of the woven band.
+**The Line, Not Hue Rule.** Every state change also changes form: hanger vs. washtub glyph, solid vs. dashed border. Colour reinforces; it never carries state alone.
 
 ## Typography
 
-**Body Font:** the system sans stack (-apple-system, SF Pro Text, system-ui, Segoe UI, Roboto, Helvetica Neue, Arial)
-**Label Font:** the same stack, with tabular figures for IDs and counts
+**Display Font:** Newsreader italic 400 (self-hosted OFL woff2, with a metric-matched "Newsreader Fallback" built on Times New Roman, then Georgia)
+**Body Font:** the platform system sans (-apple-system / SF Pro Text, system-ui, Segoe UI, Roboto, Helvetica Neue, Arial)
 
-**Character:** Plain printed label type. One family, separated by weight and size rather than by pairing; headings tighten slightly, labels stay neutral. The root size is 17px, so rem values scale from 17.
+**Character:** a quiet native sans does all the work; a single italic book serif gives each screen its name, like a handwritten title on a fitting-room card.
 
 ### Hierarchy
-- **Headline** (700, 1.5rem, 1.15, -0.02em): The screen heading at top left: the date on Today, the screen name elsewhere.
-- **Title** (650, 1.2rem, -0.01em): Sheet titles, section headings and empty-state titles.
-- **Title Small** (650, 1rem): Minor headings inside sheets and settings.
-- **Body** (400, 17px, 1.4): Everything else. Rationale under the stage at 0.95rem; list row titles at 0.95rem clamped to two lines.
-- **Control** (600, 0.95rem): Buttons and style tabs. Small buttons and segmented options drop to 0.875rem.
-- **Label** (600, 0.85rem, ink-secondary or ink-tertiary): Field labels, group titles and sub-heads. Sentence case, no tracking.
-- **Label ID** (400, 0.78rem, tabular figures, ink-tertiary): Garment IDs such as XX-001 and meta lines, set like printed label lines.
-- **Tab Label** (600, 0.72rem): Woven tab bar labels; the laundry count beside its icon at 0.68rem, 700, tabular.
+- **Display** (Newsreader italic 400, 1.8rem, 1.15, -0.015em): every `h1`: the Today date heading, screen titles (Closet, Laundry, Settings). Item detail uses a smaller step (1.55rem) and the sign-in mark a larger one (2.2rem).
+- **Headline** (Newsreader italic 400, 1.5rem): sheet titles ("Wore this") and, at 1.45rem, empty-stage titles ("Nothing in the wash").
+- **Title** (system sans 600, 1.15rem, 1.25, -0.01em): plain `h2` section headings outside sheets and empty stages.
+- **Body** (system sans 400, 17px, 1.4): default text; list-row titles at 0.95rem; small copy at 0.875rem.
+- **Label** (system sans 500, 0.85rem): field labels, segmented options, group and settings-section titles (600).
+- **Meta** (system sans 400, 0.8rem, tabular numerals): IDs such as "XX-001", counts, row metadata, the saving indicator.
+- **Tab label** (system sans 500, 0.72rem): tab-bar captions; style tabs (Safe / Styled / Wildcard) are larger at 1.05rem, 600 when selected.
 
 ### Named Rules
-**The Printed Line Rule.** Garment IDs, counts and dates in meta lines use tabular figures (`font-variant-numeric: tabular-nums`) so they read like a printed label.
+**The One Serif Voice Rule.** Newsreader italic is for titles that name a screen, a sheet or an empty stage. It never appears on a button, tab, label, field or list row.
 
-**The Sentence Case Rule.** Labels and section titles are sentence case at normal tracking. There is no uppercase, letter-spaced label tier.
+**The Sentence Case Rule.** No uppercase tracking labels anywhere; small headings are sentence case in `ink-secondary` or `ink-tertiary`.
 
 ## Layout
 
-A single centred column, max 560px wide, with a 16px side gutter. The top bar is sticky on the ground colour (8px plus safe-area top, 16px sides). The woven tab bar is fixed to the bottom at 58px plus the safe-area inset, and content pads beneath it.
+A single phone column, max 560px, centred on wider screens; the desktop view is the same column, not a reflowed grid. Side gutter is 16px. A sticky top bar (ground, 12px plus safe-area top padding) holds the serif title at left and quiet 44px icon buttons at right. A fixed tab bar (58px plus safe-area bottom) sits on a hairline at the bottom; content pads above it.
 
-Spacing steps are 4, 8, 10, 12, 16, 20 and 24px. Stacks use 20px between blocks and 10px inside a block; rows use 8 to 12px gaps. List rows are at least 64px tall with 1px rule dividers and no divider after the last row.
+Vertical rhythm uses a small set of gaps: 20px between major blocks, 14px inside a Today page, 10px in tight stacks and rows, 8px between action buttons, 4–6px between a label and its field. Tap targets are 44px minimum; list rows are 64px, menu and swap rows 56px.
 
-Today is a horizontal snap pager: each style is a full-width page with `scroll-snap-stop: always`, so one swipe moves one fit. The stage height is `clamp(380px, 58dvh, 600px)`; the figure is centred with a width derived from that height (height minus 48px, divided by 2.6), and the two rails split the remaining width. A fit always fits its stage; nothing scrolls inside it. Actions sit directly under the stage: the primary button takes 1.4 shares, the secondary 1 share, the overflow icon button a fixed 44px.
+Today is a horizontal scroll-snap pager, one fit per full-width page, bleeding to the screen edge (`margin: 0 -16px`) so each page re-applies the gutter. The stage height is `clamp(380px, 58dvh, 600px)`; the figure width derives from it (`(stage height - 48px) / 2.6`) and the two side rails share the remaining width. Below the stage, the action row is primary (flex 1.4), secondary (flex 1) and a 44px more button.
 
-Every interactive element is at least 44px (`--tap`). The same layout serves desktop, centred in the column.
+Sheets rise from the bottom, max 560px wide and 88dvh tall, with a sticky footer for their primary action.
 
 ## Elevation & Depth
 
-Flat by default. Depth comes from tone: the ground, the white label tape lifted on it, the recessed tape for tracks and wells, and 1px rules. Shadows are kept to elements that sit on top of something else.
+Flat by default. Depth is tonal: white surfaces on a grey ground, fill-coloured wells recessed below them, hairline rules between rows. There are exactly two shadows in the system, and both belong to native idioms.
 
 ### Shadow Vocabulary
-- **Segment lift** (`box-shadow: 0 1px 2px rgb(0 0 0 / 10%), 0 1px 1px rgb(0 0 0 / 4%)`): The selected option in a segmented control.
-- **Rail chip** (`box-shadow: 0 1px 2px rgb(0 0 0 / 8%)`): Round care toggles floating on the tinted stage.
-- **Sheet** (`box-shadow: 0 -8px 30px rgb(0 0 0 / 18%)`): Bottom sheets, over a `rgb(10 12 16 / 42%)` backdrop.
-- **Toast** (`box-shadow: 0 8px 24px rgb(0 0 0 / 22%)`): Woven toasts above the tab bar.
+- **Segmented thumb** (`box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 0 0 0.5px rgb(0 0 0 / 4%)`; dark: `0 0 0 0.5px rgb(255 255 255 / 8%)`): lifts the selected segment off its track.
+- **Toast** (`box-shadow: 0 8px 24px rgb(0 0 0 / 18%)`): floats the ink toast above content and tab bar.
+
+The sheet has no shadow; it is separated by its scrim.
 
 ### Named Rules
-**The Tone Before Shadow Rule.** Separate surfaces with tape tone and hairline rules first. A shadow is allowed only when the element floats over other content.
+**The Two Shadows Rule.** Only the segmented thumb and the toast cast shadows. Panels, cards, buttons and the stage stay flat.
 
 ## Shapes
 
-Softly rounded, label-tape corners. Controls are 12px, inputs and small controls 10px, grouped lists and toasts 14px, sheets 20px on the top corners only, and the figure stage 22px. Care toggles on the stage rails are fully round. Borders are 1px rule hairlines.
+Moderate, mixed corners: never square, never pill. Panels that frame content (the stage, sheet tops, empty stages) use 14px; inset list groups, fact panels, settings sections, the availability row and toasts use 12px; every control (buttons, inputs, selects, search field, care toggles, icon buttons, notices) uses 10px; the segmented track is 9px with a 7px thumb. Sheets round only their top corners.
 
-Line form carries state. A solid outline is a confirmed garment; a dashed outline (1.5px dashed ink-tertiary on a swapped piece, dashed border on an unconfirmed care toggle) is provisional; a struck line marks a cancelled history entry. The tab bar's 1px dashed stitch line repeats this vocabulary as a sewn seam.
+Borders are 1px hairlines in `rule`; secondary buttons, inputs and care toggles carry one, primary buttons take ink. Dashed borders are a state signal: a dashed `ink-tertiary` border marks an unconfirmed care toggle, a dashed navy outline marks a swapped piece.
 
-### Named Rules
-**The Dashed Means Provisional Rule.** A dashed line means "not yet confirmed" or "changed from the plan", or it is the tab bar's seam. Don't use dashes as plain decoration.
+Icons are 24-unit line drawings, 1.4 stroke, round caps and joins, drawn in `currentColor`. The hanger and washtub are the app's state vocabulary and also its tab icons.
 
 ## Components
 
 ### Buttons
-Plain, firm and tappable.
-- **Shape:** gently rounded (12px), 44px minimum height, 18px side padding.
-- **Primary:** label-ink fill, on-ink text, 600 weight. One per view, for the committing action (for example "Wore this").
-- **Secondary:** label-tape fill with a 1px rule border and ink text.
-- **Quiet:** no fill or border, 10px side padding.
-- **Small:** 36px tall, 12px padding, 10px radius, 0.875rem.
-- **Pressed:** scales to 0.98 over 120ms on the ease-out curve; secondary darkens to recessed tape, primary drops to 0.88 opacity. Disabled is 0.4 opacity. There are no hover styles; this is a touch interface.
-- **Focus:** a 2px ink outline at 2px offset, set globally; on the woven band (tab bar, toasts) the ring is thread so it stays visible. The caret is ink; text selection is recessed tape behind ink.
+Plain and native: a solid ink slab or a white tile with a hairline.
+- **Shape:** gently rounded (10px), 44px tall, 18px side padding, system sans 600 at 0.95rem.
+- **Primary:** ink fill, `on-ink` text, ink border. One per decision ("Wore this", "Save").
+- **Secondary:** surface fill, ink text, 1px `rule` border ("Another").
+- **Quiet:** transparent, `ink-secondary` text, 500 weight, 6px padding.
+- **Small:** 36px tall, 12px padding, 0.875rem.
+- **Pressed:** scales to 0.98 over 120ms on `cubic-bezier(0.16, 1, 0.3, 1)`; secondary fills with `fill`, primary shifts to `ink-secondary`.
+- **Focus:** 2px ink outline, 2px offset (global `:focus-visible`).
+- **Disabled:** primary becomes a `fill` slab with `ink-tertiary` text; others drop to 40% opacity.
+- **Icon button:** 44px square, transparent, 10px corners, `press` fill when pressed.
+- **Link:** ink text with a `ink-tertiary` underline at 3px offset.
 
 ### Care Toggle (signature)
-The app's whole state vocabulary in a 44px switch.
-- **On the rack:** a hanger glyph in ink on label tape, with a 1px rule border.
-- **In the wash:** a washtub glyph in rinse blue on rinse tape, border transparent.
-- **Unconfirmed:** a hanger in ink-tertiary, with a dashed ink-tertiary border and no fill. It counts as not available.
-- **On the stage rails:** fully round, no border, care-bg fill (white in light mode, #2b2e35 in dark) with the rail chip shadow, the garment's short name below in ink-secondary at 0.75rem.
-- Pressed scales to 0.94; colours transition over 150ms.
+The availability switch: a 44px rounded square holding a 22px care glyph.
+- **Available:** hanger glyph in ink, `rule` border, surface fill.
+- **In the wash:** washtub glyph, navy glyph and navy border.
+- **Unconfirmed:** hanger in `ink-tertiary` with a dashed `ink-tertiary` border.
+- **Press:** scale 0.95; colour and border transition over 150ms.
+- Used in the Today rails (above a two-word label) and at the right of Closet rows.
 
 ### Segmented Control
-- **Style:** recessed-tape track, 11px radius, 3px padding, 2px gap.
-- **State:** the selected option becomes a label-tape chip (9px radius) with the segment lift shadow and ink text; the others are ink-secondary.
+iOS-style: a `fill` track (9px, 2px padding, 2px gap) with 36px options in `ink-secondary` 500 at 0.85rem. The selected option sits on a `seg-thumb` pill-free tile (7px corners) in ink 600 with the thumb shadow.
 
-### Style Tabs (Today)
-Three equal text tabs, Safe, Styled and Wildcard, with no container. Unselected tabs are ink-tertiary; the selected tab is ink with a 2px ink underline spanning the middle third.
+### Style Tabs
+Text tabs for Safe / Styled / Wildcard: 1.05rem, `ink-tertiary` 500 at rest, ink 600 when selected, marked by a 22×2px ink underline. Outer tabs align to the column edges.
 
 ### Inputs / Fields
-- **Style:** label tape, 1px rule border, 10px radius, 10px 12px padding, 44px tall, 16px text (prevents iOS zoom).
-- **Search:** recessed-tape well with a 12px radius and no border, search icon in ink-tertiary; focus draws the 2px ink outline around the whole well (1px offset).
-- **Labels:** 0.85rem, 600, ink-secondary, 6px above the field.
+- **Style:** surface fill, 1px `rule` border, 10px corners, 10px 12px padding, 44px minimum, 16px text (prevents iOS zoom).
+- **Select:** same box, native appearance removed, a thin `ink-tertiary` chevron at right.
+- **Search:** a `fill` well with a leading search icon and borderless input; focus draws a 2px ink outline around the whole well.
+- **Labels:** 0.85rem 500 `ink-secondary`, 6px above the field.
 - **Checkbox:** 22px, ink accent.
 
-### Lists and Groups
-Rows are at least 64px with a 1px rule beneath and a 56px garment illustration at the left. Grouped lists sit on a label-tape card (14px radius, 2px 16px padding) with a group title above it.
+### Lists (Inset Grouped)
+White `surface` panels, 12px corners, 14px side padding, rows separated by `rule` hairlines (the last row has none). Rows are 64px with a 12px gap: garment art at left, title (0.95rem, two-line clamp) and meta, control at right. Group titles sit outside the panel at 0.85rem 600 `ink-secondary`. Fact panels use the same shell with a two-column `dt`/`dd` grid.
 
-### Notices
-Inline notices are recessed tape with a 10px radius and 12px 14px padding; errors switch to alert tape. Stale-data lines use the same recessed treatment in ink.
-
-### Navigation
-- **Tab bar:** woven black, fixed to the bottom, 58px tall, items capped at 180px wide. Icon above a 0.72rem label. Inactive items are thread-dim; the active item is thread.
-- **Seam:** a 1px dashed line in thread-dim at 70% opacity, 5px inside the top edge and 10px from each side.
-- **Count:** the laundry count sits top right of its icon in rinse-on-woven (0.68rem, 700, tabular), with no badge shape.
-- **Top bar:** headline at left, icon buttons (refresh, settings) in ink-secondary at right.
+### Stage (signature)
+A `surface` panel, 14px corners, `clamp(380px, 58dvh, 600px)` tall, holding the dressed figure over a `figure-line` mannequin. Pieces are tappable (scale 0.98 on press). The stage settles in on change (opacity 0.4 and scale 0.99 to rest, 240ms). The empty stage uses the same shell, centred, with a 40px `ink-tertiary` glyph and a serif headline.
 
 ### Sheet
-A native dialog that rises from the bottom (220ms ease-out from 32px below). Label tape, 20px top corners, a 36 by 5px grip in rule colour, the title at left with a close icon button, and a sticky footer for the committing action.
+A bottom sheet built on `<dialog>`: surface fill, 14px top corners, a 36×5px `rule` grip, serif italic title at 1.5rem with a close icon button, 20px body padding, a sticky footer above a hairline. Opens by rising 28px over 220ms; backdrop is `scrim`.
 
 ### Toast
-A woven-black strip above the tab bar, 14px radius, thread text, with an optional action (such as Undo) and a 44px dismiss button. The action is thread, 700 weight and underlined (3px offset); it is never blue. Error toasts switch the fill to alert-strong and keep thread text. Rises in over 200ms.
+An ink bar (12px corners, 52px tall) floating 10px above the tab bar, `on-ink` text at 0.9rem, an underlined 700-weight action ("Undo") and a 44px dismiss button at 60% opacity. Rises in over 200ms. Carries the toast shadow.
 
-### Dressed Figure Stage (signature)
-A tinted, 22px-radius stage holding one complete fit. A hairline body outline in figure-line sits behind the garments. Each garment illustration is placed where it is worn, its outline drawn in art-line through `currentColor`. A garment swapped from the planned fit gets a dashed ink-tertiary outline. The stage settles in over 240ms from 0.985 scale. Empty stages use the same tint and radius with a 40px hanger glyph in ink-tertiary.
+### Navigation
+A fixed bottom tab bar on `ground` with a 1px `rule` top edge: three tabs (Today, Closet, Laundry), each a 22px line icon over a 0.72rem 500 caption. Inactive `ink-tertiary`, active ink; no pill or indicator. The Laundry count sits as a small navy tabular numeral at the icon's top right, not in a badge. The top bar carries the serif title and quiet `ink-tertiary` icon buttons.
 
-### Icons
-A single inline-SVG set on a 24px grid: 1.8 stroke, round caps and joins, no fill, `currentColor`, 22px by default. The hanger and washtub are care symbols, and the tab bar reuses them (shirt for Today, hanger for Closet, washtub for Laundry).
+### Notices
+Surface panels with a `rule` hairline, 10px corners, 0.9rem `ink-secondary` text. Errors switch text and border to ink rather than introducing red.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** fill only actionable controls with label ink, and keep one primary button per view.
-- **Do** show garment availability with the hanger or washtub glyph inside a 44px care toggle, with rinse blue only for in the wash.
-- **Do** drop to dashed line form for anything unconfirmed or changed from the plan.
-- **Do** set garment IDs (for example XX-001) and counts in tabular figures at the label-id size.
-- **Do** separate surfaces with tape tone and 1px rules before reaching for a shadow.
-- **Do** give every tap target at least 44px and keep the layout to the 560px column.
-- **Do** draw garment illustrations as SVG whose outlines inherit art-line through `currentColor`, and treat them as decorative wherever the garment's name is shown as text.
+- **Do** use ink (`ink`) for the single primary action on a screen and keep everything else white-with-a-hairline or plain text.
+- **Do** reserve navy (`wash-navy`) for "in the wash": the washtub toggle, the laundry count, the swapped-piece outline.
+- **Do** set screen, sheet and empty-stage titles in italic Newsreader 400; set everything you tap in the system sans.
+- **Do** use 14px corners for content panels, 12px for inset groups and toasts, 10px for controls, 9/7px for segmented controls.
+- **Do** show state in line form (hanger vs. washtub, solid vs. dashed border) as well as colour.
+- **Do** keep tap targets at 44px minimum and inputs at 16px text.
+- **Do** draw icons as 24-unit line glyphs at 1.4 stroke in `currentColor`, and garment outlines through `art-line`.
+- **Do** give every colour role a dark value; dark mode mirrors every role.
 
 ### Don't:
-- **Don't** use a cream or warm ground; label tape stays cool.
-- **Don't** use rinse blue as decoration, an accent, a link colour, a focus ring or a selection colour.
-- **Don't** signal garment state by hue alone; the glyph and line form carry it.
-- **Don't** add uppercase, letter-spaced labels above headings, or badge pills for counts.
-- **Don't** wrap a fit in stacked outfit cards or thumbnail grids; a fit is one figure on one stage.
-- **Don't** let content scroll inside the stage; a fit always fits.
-- **Don't** add hover-only affordances; pressed states and focus rings carry interaction.
+- **Don't** use pills, badges, tinted strips or bubbly fully-rounded shapes (the rejected "too bubbly" direction).
+- **Don't** put the serif on controls, labels or list rows, or add grid paper and letterhead ornament (the rejected "went a bit too far" direction).
+- **Don't** add drop shadows to panels, cards, buttons or the stage; only the segmented thumb and the toast cast shadows.
+- **Don't** introduce a second accent or a red error colour; errors use ink.
+- **Don't** use navy for anything that does not mean "in the wash".
+- **Don't** use uppercase tracked labels or eyebrow text above titles.
+- **Don't** hard-code a colour in a component; route it through a role token so dark mode follows.
