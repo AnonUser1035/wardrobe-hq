@@ -7,7 +7,7 @@ import { API_BASE } from "./config.ts";
 import { deviceLocalDate, formatLocalDate, relativeAgo } from "./format.ts";
 import { back, navigate, useRoute } from "./router.ts";
 import { Closet, ItemDetail } from "./screens/Closet.tsx";
-import { Laundry, Wash } from "./screens/Laundry.tsx";
+import { Laundry } from "./screens/Laundry.tsx";
 import { Reconcile } from "./screens/Reconcile.tsx";
 import { Settings } from "./screens/Settings.tsx";
 import { SignIn } from "./screens/SignIn.tsx";
@@ -69,8 +69,8 @@ export function App() {
       break;
     case "laundry":
       tab = "laundry";
-      title = rest[0] === "wash" ? "Out of the wash" : "Laundry";
-      screen = rest[0] === "wash" ? <Wash /> : <Laundry />;
+      title = "Laundry";
+      screen = <Laundry />;
       break;
     case "settings":
       tab = "";
@@ -85,7 +85,7 @@ export function App() {
     default:
       screen = <Today />;
   }
-  const parent = path === "closet" && rest[0] ? "/closet" : path === "laundry" && rest[0] ? "/laundry" : path === "reconcile" ? "/today" : path === "settings" ? "/today" : null;
+  const parent = path === "closet" && rest[0] ? "/closet" : path === "reconcile" ? "/today" : path === "settings" ? "/today" : null;
   const laundryCount = data.items.filter((i) => needsWash({ ...i.state, itemId: i.id })).length;
 
   return (

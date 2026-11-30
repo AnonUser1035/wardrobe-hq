@@ -99,4 +99,4 @@ touch the user-site repository.
 - `npm run check:public`: no secrets or personal data in tracked files or in
   `web/dist`.
 - Real iPhone, in Safari and as a home-screen app: sign in, mark dirty, refresh,
-  laundry done, undo.
+  Clean / Everything's clean, undo.

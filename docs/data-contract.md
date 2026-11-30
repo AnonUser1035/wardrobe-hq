@@ -284,8 +284,7 @@ before confirming. Reusable items stay available. Shoes and belts default to
 
 - The laundry screen lists items whose state is `dirty` (plus groups with dirty
   units), each with the `event_id` that made it dirty.
-- "Laundry done" sends only the items you selected, each with that `expected_event_id`.
-  "Select all" means all items shown on that screen, not whatever is dirty at send time.
+- Each dirty item has its own **Clean** button, for partial loads. **Everything's clean** sends every item shown on the screen. Either way, each item carries the `expected_event_id` the screen displayed, so something marked dirty after the list loaded is never reset by accident.
 - If any item's newest effective availability event no longer matches, **nothing is
   written** and the app shows those items for review.
 - There is no automatic or scheduled reset of any kind.

@@ -270,7 +270,7 @@ export function setItemAvailable(item: ClientItem, available: boolean, ctx: { la
       items: [{ itemId: item.id, availability }],
     }),
     {
-      label: ctx.label ?? (available ? `${name} is available` : `${name} moved to the wash`),
+      label: ctx.label ?? (available ? `${name} is available` : `${name} marked dirty`),
       undoable: true,
       optimistic: (d) => withAvailability(d, [{ itemId: item.id, availability }]),
     },
@@ -297,7 +297,7 @@ export function washEverything(items: ClientItem[]) {
   const dirty = items.filter((i) => i.state.active && (i.state.availability === "dirty" || i.state.dirtyUnits > 0) && i.state.lastAvailabilityEventId);
   if (dirty.length === 0) return Promise.resolve({ ok: true } as RunResult);
   return runOp(makeOp({ type: "wash", items: dirty.map((i) => ({ itemId: i.id, expectedEventId: i.state.lastAvailabilityEventId! })) }), {
-    label: `All ${dirty.length} ${dirty.length === 1 ? "item" : "items"} back on the rack`,
+    label: `Everything's clean (${dirty.length} ${dirty.length === 1 ? "item" : "items"})`,
     undoable: true,
     optimistic: (d) => withAvailability(d, dirty.map((i) => ({ itemId: i.id, availability: "available" as const }))),
   });

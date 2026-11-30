@@ -109,7 +109,7 @@ export function ItemDetail({ id }: { id: string }) {
   const logged = d.outfitLog.filter((o) => o.itemIds.includes(id));
   const units = (availability: "available" | "dirty") =>
     runOp(makeOp({ type: "set_availability", reason: "closet", items: [{ itemId: id, availability, quantity: 1 }] }), {
-      label: availability === "dirty" ? "One more in the wash" : "One back on the rack",
+      label: availability === "dirty" ? "One more dirty" : "One more clean",
       undoable: true,
       optimistic: (data) => withAvailability(data, [{ itemId: id, availability, quantity: 1 }]),
     });
@@ -139,12 +139,12 @@ export function ItemDetail({ id }: { id: string }) {
           {group && (
             <div className="stepper-row" style={{ borderTop: "1px solid var(--rule)" }}>
               <span className="grow">
-                {s.quantity === null ? "Identical copies" : `${s.quantity} identical copies`}, <strong>{s.dirtyUnits}</strong> in the wash
+                {s.quantity === null ? "Identical copies" : `${s.quantity} identical copies`}, <strong>{s.dirtyUnits}</strong> dirty
               </span>
-              <button className="icon-btn" aria-label="One fewer in the wash" disabled={s.dirtyUnits === 0} onClick={() => void units("available")}>
+              <button className="icon-btn" aria-label="One fewer dirty" disabled={s.dirtyUnits === 0} onClick={() => void units("available")}>
                 <Icon name="minus" />
               </button>
-              <button className="icon-btn" aria-label="One more in the wash" onClick={() => void units("dirty")}>
+              <button className="icon-btn" aria-label="One more dirty" onClick={() => void units("dirty")}>
                 <Icon name="plus" />
               </button>
             </div>
@@ -237,11 +237,11 @@ export function ItemDetail({ id }: { id: string }) {
 function describeEvent(type: string, after: string | null): string {
   switch (type) {
     case "worn":
-      return after === "dirty" ? "Worn, then in the wash" : "Worn";
+      return after === "dirty" ? "Worn, then dirty" : "Worn";
     case "washed":
-      return "Out of the wash";
+      return "Washed";
     case "availability_set":
-      return after === "available" || after === "reusable" ? "Marked available" : after === "unknown" ? "Marked not confirmed" : "Put in the wash";
+      return after === "available" || after === "reusable" ? "Marked available" : after === "unknown" ? "Marked not confirmed" : "Marked dirty";
     case "item_edited":
       return "Details edited";
     default:

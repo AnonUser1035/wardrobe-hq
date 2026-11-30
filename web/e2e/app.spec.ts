@@ -41,7 +41,7 @@ test("flipping a piece to the wash removes every fit with it, and it stays that 
   await confirmAllAvailable(page);
   await expect(piece(page, "Safe", "Dark-wash test jeans")).toBeVisible();
   await fit(page, "Safe").getByRole("switch", { name: "Dark-wash test jeans available" }).click();
-  await expect(page.getByText("Dark-wash test jeans moved to the wash")).toBeVisible();
+  await expect(page.getByText("Dark-wash test jeans marked dirty")).toBeVisible();
   for (const b of ["Safe", "Styled", "Wildcard"]) await expect(piece(page, b, "Dark-wash test jeans")).toHaveCount(0);
   await page.reload();
   await expect(piece(page, "Safe", "Black test tee with back graphic")).toBeVisible();
@@ -55,7 +55,7 @@ test("wore this keeps jeans available and washes the tee; a partial load restore
   await fit(page, "Safe").getByRole("button", { name: "Wore this" }).click();
   const sheet = page.getByRole("dialog", { name: "Wore this" });
   await expect(sheet.getByRole("radiogroup", { name: "After wearing Dark-wash test jeans" }).getByRole("radio", { name: "Still available" })).toHaveAttribute("aria-checked", "true");
-  await expect(sheet.getByRole("radiogroup", { name: "After wearing White test tee" }).getByRole("radio", { name: "In the wash" })).toHaveAttribute("aria-checked", "true");
+  await expect(sheet.getByRole("radiogroup", { name: "After wearing White test tee" }).getByRole("radio", { name: "Dirty" })).toHaveAttribute("aria-checked", "true");
   await sheet.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Saved what you wore")).toBeVisible();
 
@@ -65,10 +65,9 @@ test("wore this keeps jeans available and washes the tee; a partial load restore
   await page.goto("#/closet/FX-T01");
   await page.getByRole("switch", { name: "Black test tee with back graphic available" }).click();
   await expect(page.getByRole("switch", { name: "Black test tee with back graphic available" })).toHaveAttribute("aria-checked", "false");
-  await page.goto("#/laundry/wash");
-  await page.getByRole("checkbox", { name: /White test tee/ }).check();
-  await page.getByRole("button", { name: "Mark 1 item available" }).click();
-  await expect(page.getByText("1 item back on the rack")).toBeVisible();
+  await page.goto("#/laundry");
+  await page.getByRole("button", { name: "White test tee is clean" }).click();
+  await expect(page.getByText("White test tee is clean", { exact: true }).first()).toBeVisible();
   await expect(page.locator(".row-title", { hasText: "Black test tee with back graphic" })).toBeVisible();
   await expect(page.locator(".row-title", { hasText: "White test tee" })).toHaveCount(0);
 });
@@ -92,7 +91,7 @@ test("undo restores the previous state and keeps history", async ({ page }) => {
   await page.goto("#/closet/FX-L01");
   const sw = page.getByRole("switch", { name: "Dark-green test quarter-zip available" });
   await sw.click();
-  await page.locator(".toast", { hasText: "moved to the wash" }).getByRole("button", { name: "Undo" }).click();
+  await page.locator(".toast", { hasText: "marked dirty" }).getByRole("button", { name: "Undo" }).click();
   await expect(page.getByText(/Undid:/)).toBeVisible();
   await expect(sw).toHaveAttribute("aria-checked", "true");
   await page.getByText("History").click();
@@ -155,7 +154,7 @@ test("one tap marks everything available from first run, with undo", async ({ pa
   await expect(page.getByRole("heading", { name: "Mark what's available" })).toBeVisible();
 });
 
-test("washed everything brings every dirty item back in one tap", async ({ page }) => {
+test("everything's clean brings every dirty item back in one tap", async ({ page }) => {
   await confirmAllAvailable(page);
   for (const id of ["FX-T01", "FX-T02"]) {
     await page.goto(`#/closet/${id}`);
@@ -164,7 +163,19 @@ test("washed everything brings every dirty item back in one tap", async ({ page 
   }
   await page.goto("#/laundry");
   await expect(page.locator(".row-title", { hasText: "White test tee" })).toBeVisible();
-  await page.getByRole("button", { name: "Washed everything" }).click();
-  await expect(page.getByText(/back on the rack/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Nothing in the wash" })).toBeVisible();
+  await page.getByRole("button", { name: "Everything's clean" }).click();
+  await expect(page.getByText(/Everything's clean \(/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nothing dirty" })).toBeVisible();
+});
+
+test("add dirty clothes from the laundry tab", async ({ page }) => {
+  await confirmAllAvailable(page);
+  await page.goto("#/laundry");
+  await expect(page.getByRole("heading", { name: "Nothing dirty" })).toBeVisible();
+  await page.getByRole("button", { name: "Add dirty clothes" }).click();
+  const sheet = page.getByRole("dialog", { name: "Add dirty clothes" });
+  await sheet.getByRole("searchbox").fill("khaki");
+  await sheet.getByRole("button", { name: "Khaki test chinos is dirty" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.locator(".row-title", { hasText: "Khaki test chinos" })).toBeVisible();
 });

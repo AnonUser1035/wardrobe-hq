@@ -155,7 +155,7 @@ function BatchLine({ data }: { data: StateResponse }) {
 }
 
 const HIDDEN_TEXT: Record<string, string> = {
-  dirty: "a piece is in the wash",
+  dirty: "a piece is dirty",
   unknown: "a piece isn't confirmed",
   inactive: "a piece is retired",
   missing: "a piece isn't in your inventory",
@@ -577,7 +577,7 @@ function WearForm({
                   onChange={(v) => setChoice((c) => ({ ...c, [id]: v }))}
                   options={[
                     { value: "rack", label: "Still available" },
-                    { value: "wash", label: "In the wash" },
+                    { value: "wash", label: "Dirty" },
                   ]}
                 />
                 {group && choice[id] === "wash" && it?.state.quantity === null && (

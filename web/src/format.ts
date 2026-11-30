@@ -91,7 +91,7 @@ export function availabilityWord(item: ClientItem): string {
   if (!item.state.active) return "Retired";
   if (isAvailable(item)) return "Available";
   if (item.state.availability === "unknown") return "Not confirmed";
-  return "In the wash";
+  return "Dirty";
 }
 
 /** Short garment name for tight spaces: drops parentheticals and anything after ; or , */
