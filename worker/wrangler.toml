@@ -9,7 +9,7 @@ enabled = true
 
 [vars]
 # Public configuration (not secrets). Fill in GOOGLE_CLIENT_ID after creating the OAuth client.
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "869226333174-qj0vkka7v99so1442i25frlfcri7ctr4.apps.googleusercontent.com"
 ALLOW_TEST_BATCHES = "false"
 
 # Secrets (set with `wrangler secret put NAME`, never committed):

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   STYLE_BUCKETS,
   buildBuckets,
@@ -235,12 +235,15 @@ const PLACE: Record<string, Place> = {
 /** Vertical centre of each slot's rail control, in figure units. */
 const ANCHOR: Record<string, number> = { layer: 64, top: 64, belt: 118, bottom: 158, socks: 200, footwear: 214, accessory: 14 };
 
-/** Keep at least MIN_GAP figure units between controls on the same side. */
-const MIN_GAP = 64;
-function spaceRails<T extends { side: string; anchor: number }>(rails: T[]): T[] {
+/** A rail control (toggle + two-line label) needs about this much height. */
+const RAIL_ITEM_PX = 86;
+/** Keep enough figure units between same-side controls for RAIL_ITEM_PX at the measured stage height. */
+function spaceRails<T extends { side: string; anchor: number }>(rails: T[], stageHeight: number): T[] {
+  const pxPerUnit = Math.max(0.5, (stageHeight - 48) / FIG_H);
+  const minGap = Math.min(110, RAIL_ITEM_PX / pxPerUnit);
   for (const side of ["left", "right"]) {
     const list = rails.filter((r) => r.side === side).sort((a, b) => a.anchor - b.anchor);
-    for (let i = 1; i < list.length; i++) list[i]!.anchor = Math.max(list[i]!.anchor, list[i - 1]!.anchor + MIN_GAP);
+    for (let i = 1; i < list.length; i++) list[i]!.anchor = Math.max(list[i]!.anchor, list[i - 1]!.anchor + minGap);
     const overflow = (list.at(-1)?.anchor ?? 0) - 214;
     if (overflow > 0) for (const r of list) r.anchor -= overflow;
   }
@@ -299,6 +302,17 @@ function Fit({
   });
   const hasLayer = pieces.some((p) => p.slot === "layer");
   const close = () => setSheet(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageHeight, setStageHeight] = useState(480);
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const measure = () => setStageHeight(el.getBoundingClientRect().height || 480);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Garments placed on the body; shoes drawn as a pair.
   const placed: { key: string; piece: Piece; place: Place }[] = [];
@@ -315,12 +329,15 @@ function Fit({
   // Rail controls alternate sides down the body; same-side neighbours are spaced apart.
   const order: (Slot | "other")[] = ["accessory", "other", "layer", "top", "belt", "bottom", "socks", "footwear"];
   const railPieces = [...pieces].sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
-  const rails = spaceRails(railPieces.map((p, i) => ({ piece: p, side: i % 2 === 0 ? "left" : "right", anchor: ANCHOR[p.slot === "other" ? "accessory" : p.slot] ?? 120 })));
+  const rails = spaceRails(
+    railPieces.map((p, i) => ({ piece: p, side: i % 2 === 0 ? "left" : "right", anchor: ANCHOR[p.slot === "other" ? "accessory" : p.slot] ?? 120 })),
+    stageHeight,
+  );
   const yAt = (units: number) => `calc(36px + (100% - 48px) * ${(units / FIG_H).toFixed(4)})`;
 
   return (
     <>
-      <div className={`stage ${bucket.toLowerCase()}`}>
+      <div className={`stage ${bucket.toLowerCase()}`} ref={stageRef}>
         <div className="figure">
           <FigureOutline />
           {placed.map(({ key, piece, place }) => {
