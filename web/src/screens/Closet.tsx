@@ -4,7 +4,7 @@ import { ART_KINDS, ART_KIND_LABELS } from "../art/index.ts";
 import { Banner, CareToggle, Empty, Icon, ItemArt, Segmented, Sheet } from "../components.tsx";
 import { AFTER_WEAR_LABEL, availabilityWord, formatInstant, formatLocalDate, isAvailable, plural, shortName } from "../format.ts";
 import { navigate } from "../router.ts";
-import { makeOp, runOp, setItemAvailable, useApp, withAvailability } from "../store.ts";
+import { makeOp, markEverythingAvailable, runOp, setItemAvailable, useApp, withAvailability } from "../store.ts";
 
 type Filter = "all" | "available" | "not";
 
@@ -16,6 +16,7 @@ export function Closet() {
   const [filter, setFilter] = useState<Filter>("all");
   const categories = useMemo(() => [...new Set(items.filter((i) => i.state.active).map((i) => normalizeCategory(i.category)))].sort(), [items]);
   const query = q.trim().toLowerCase();
+  const unconfirmed = items.filter((i) => i.state.active && i.state.availability === "unknown").length;
   const filtered = items.filter((i) => {
     if (cat === "retired") {
       if (i.state.active) return false;
@@ -46,6 +47,14 @@ export function Closet() {
           <option value="retired">Retired</option>
         </select>
       </div>
+      {unconfirmed > 0 && cat !== "retired" && (
+        <div className="notice">
+          <span className="notice-text">{plural(unconfirmed, "item")} not confirmed yet.</span>
+          <button className="btn small" onClick={() => void markEverythingAvailable(items, true)}>
+            Mark them available
+          </button>
+        </div>
+      )}
       <Segmented
         label="Availability"
         value={filter}

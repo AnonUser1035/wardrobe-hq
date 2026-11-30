@@ -112,6 +112,29 @@ function handleAuthError(e: ApiError, retry?: () => void): boolean {
 
 let loadSeq = 0;
 
+/**
+ * The newest state the server has sent, plus the optimistic changes still waiting for
+ * their own save. What's on screen is always base + pending patches, so a response that
+ * finishes out of order can never undo a tap that is still saving.
+ */
+let serverBase: StateResponse | null = null;
+let baseTime = "";
+const pendingPatches = new Map<string, (d: StateResponse) => StateResponse>();
+
+function acceptServerState(next: StateResponse) {
+  if (!serverBase || next.serverTimeUtc >= baseTime) {
+    serverBase = next;
+    baseTime = next.serverTimeUtc;
+  }
+}
+
+function recompute(): StateResponse | null {
+  if (!serverBase) return state.data;
+  let d = serverBase;
+  for (const patch of pendingPatches.values()) d = patch(d);
+  return d;
+}
+
 /** Re-read everything from the sheet. A failure keeps what is on screen. */
 export async function refresh(): Promise<void> {
   const token = getToken();
@@ -124,7 +147,8 @@ export async function refresh(): Promise<void> {
   try {
     const data = await api.state(token, deviceLocalDate());
     if (seq !== loadSeq) return;
-    set({ data, loadedAt: Date.now(), loading: false, loadError: null });
+    acceptServerState(data);
+    set({ data: recompute(), loadedAt: Date.now(), loading: false, loadError: null });
   } catch (e) {
     if (seq !== loadSeq) return;
     const err = e instanceof ApiError ? e : new ApiError(0, null, true);
@@ -182,12 +206,17 @@ export async function runOp(op: OperationRequest, opts: RunOptions): Promise<Run
     set({ authMessage: "Sign in to save that change." });
     return { ok: false };
   }
-  const before = state.data;
-  if (before && opts.optimistic) set({ data: opts.optimistic(before) });
+  if (!serverBase && state.data) acceptServerState(state.data);
+  if (opts.optimistic) {
+    pendingPatches.set(op.operationId, opts.optimistic);
+    set({ data: recompute() });
+  }
   set((s) => ({ pending: s.pending + 1 }));
   try {
     const res = await api.op(token, op, deviceLocalDate());
-    set((s) => ({ pending: s.pending - 1, data: res.state, loadedAt: Date.now(), loadError: null }));
+    pendingPatches.delete(op.operationId);
+    acceptServerState(res.state);
+    set((s) => ({ pending: s.pending - 1, data: recompute(), loadedAt: Date.now(), loadError: null }));
     if (!opts.quiet) {
       toast({
         kind: "success",
@@ -200,7 +229,8 @@ export async function runOp(op: OperationRequest, opts: RunOptions): Promise<Run
     return { ok: true };
   } catch (e) {
     const err = e instanceof ApiError ? e : new ApiError(0, null, true);
-    set((s) => ({ pending: s.pending - 1, data: before ?? s.data }));
+    pendingPatches.delete(op.operationId);
+    set((s) => ({ pending: s.pending - 1, data: recompute() }));
     if (handleAuthError(err, () => void runOp(op, opts))) return { ok: false, error: err };
     if (err.status === 409 && err.body?.conflicts) {
       toast({ kind: "error", text: err.message, action: { label: "Reload", run: () => void refresh() } }, 10000);
@@ -278,8 +308,10 @@ export function setItemAvailable(item: ClientItem, available: boolean, ctx: { la
 }
 
 /** One tap: every active item that isn't available becomes available (explicit, with Undo). */
-export function markEverythingAvailable(items: ClientItem[]) {
-  const targets = items.filter((i) => i.state.active && i.state.availability !== "available" && i.state.availability !== "reusable");
+export function markEverythingAvailable(items: ClientItem[], onlyUnconfirmed = false) {
+  const targets = items.filter(
+    (i) => i.state.active && (onlyUnconfirmed ? i.state.availability === "unknown" : i.state.availability !== "available" && i.state.availability !== "reusable"),
+  );
   if (targets.length === 0) {
     toast({ kind: "info", text: "Everything is already available." });
     return Promise.resolve({ ok: true } as RunResult);

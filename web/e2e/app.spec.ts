@@ -179,3 +179,24 @@ test("add dirty clothes from the laundry tab", async ({ page }) => {
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.locator(".row-title", { hasText: "Khaki test chinos" })).toBeVisible();
 });
+
+test("rapid toggling in the closet settles on what was tapped and survives reload", async ({ page }) => {
+  await page.goto("#/closet");
+  await expect(page.getByText(/not confirmed yet/)).toBeVisible();
+  const switches = page.getByRole("switch");
+  await expect(switches.first()).toBeVisible();
+  const n = Math.min(8, await switches.count());
+  for (let i = 0; i < n; i++) await switches.nth(i).click();
+  for (let i = 0; i < n; i++) await expect(switches.nth(i)).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator(".saving")).toHaveCount(0);
+  for (let i = 0; i < n; i++) await expect(switches.nth(i)).toHaveAttribute("aria-checked", "true");
+  await page.reload();
+  for (let i = 0; i < n; i++) await expect(page.getByRole("switch").nth(i)).toHaveAttribute("aria-checked", "true");
+});
+
+test("closet offers one tap to mark everything unconfirmed as available", async ({ page }) => {
+  await page.goto("#/closet");
+  await page.getByRole("button", { name: "Mark them available" }).click();
+  await expect(page.getByText(/Marked \d+ items available/)).toBeVisible();
+  await expect(page.getByText(/not confirmed yet/)).toHaveCount(0);
+});

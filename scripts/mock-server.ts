@@ -61,6 +61,10 @@ createServer(async (req, res) => {
     res.writeHead(204, { "access-control-allow-origin": "*" }).end();
     return;
   }
+  // MOCK_JITTER=1 delays saves randomly so out-of-order responses can be tested.
+  if (process.env.MOCK_JITTER && req.method === "POST" && req.url?.startsWith("/api/ops")) {
+    await new Promise((r) => setTimeout(r, Math.random() * 700));
+  }
   const chunks: Buffer[] = [];
   for await (const c of req) chunks.push(c as Buffer);
   const body = chunks.length ? Buffer.concat(chunks) : undefined;
