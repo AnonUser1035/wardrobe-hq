@@ -64,6 +64,7 @@ export function App() {
     case "closet":
       tab = "closet";
       title = "Closet";
+      if (rest[0]) title = "";
       screen = rest[0] ? <ItemDetail id={decodeURIComponent(rest[0])} /> : <Closet />;
       break;
     case "laundry":
@@ -96,14 +97,16 @@ export function App() {
               <Icon name="back" />
             </button>
           )}
-          <h1>{title}</h1>
+          {title && <h1>{title}</h1>}
         </div>
         <div className="top-actions">
           {pending > 0 && <span className="saving">Saving…</span>}
+          {path !== "settings" && (
           <button className="icon-btn" aria-label="Refresh from sheet" onClick={() => void refresh()} disabled={loading}>
             {loading ? <Spinner label="Refreshing" /> : <Icon name="refresh" />}
           </button>
-          {path !== "settings" && (
+          )}
+          {!parent && (
             <button className="icon-btn" aria-label="Settings" onClick={() => navigate("/settings")}>
               <Icon name="settings" />
             </button>

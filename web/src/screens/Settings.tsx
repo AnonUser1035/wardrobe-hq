@@ -107,7 +107,7 @@ function RecentDays({ value, updatedAt }: { value: number; updatedAt: string | n
       <button className="icon-btn" aria-label="Fewer days" disabled={v <= 0} onClick={() => setV(v - 1)}>
         <Icon name="minus" />
       </button>
-      <span>{v} d</span>
+      <span>{v} days</span>
       <button className="icon-btn" aria-label="More days" disabled={v >= 90} onClick={() => setV(v + 1)}>
         <Icon name="plus" />
       </button>

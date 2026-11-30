@@ -16,6 +16,7 @@ import {
   type StyleBucket,
   type TodayContext,
 } from "@wardrobe/shared";
+import { inferArt } from "../art/index.ts";
 import { CareToggle, Icon, ItemArt, Segmented, Sheet } from "../components.tsx";
 import { formatInstant, formatLocalDate, pieceLabel, plural, shortName } from "../format.ts";
 import { navigate } from "../router.ts";
@@ -225,7 +226,7 @@ const PLACE: Record<string, Place> = {
   layer: { top: 18, left: 0, width: 100, z: 4 },
   top: { top: 22, left: 0, width: 100, z: 3 },
   topUnderLayer: { top: 41, left: 9, width: 82, z: 2 },
-  belt: { top: 94, left: 21, width: 58, z: 3 },
+  belt: { top: 117.5, left: 26.5, width: 47, z: 3 },
   bottom: { top: 110, left: -3, width: 106, z: 1 },
   socks: { top: 180, left: 30, width: 40, z: 0 },
   shoeL: { top: 196, left: -6, width: 58, z: 5, flip: true },
@@ -266,10 +267,22 @@ function FigureOutline() {
       <g fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="50" cy="12" r="10" vectorEffect="non-scaling-stroke" />
         <path
-          d="M44 23v5c-9 1-17 3-21 8-4 6-6 20-8 38-1 10 0 22 2 30M56 23v5c9 1 17 3 21 8 4 6 6 20 8 38 1 10 0 22-2 30M30 60c1 18 1 36 0 52M70 60c-1 18-1 36 0 52M30 112c0 34 3 70 6 106M70 112c0 34-3 70-6 106M50 128v90"
+          d="M44 23v5c-9 1-17 3-21 8-4 6-6 20-8 38-1 10 0 22 2 30M56 23v5c9 1 17 3 21 8 4 6 6 20 8 38 1 10 0 22-2 30M30 60c1 18 1 36 0 52M70 60c-1 18-1 36 0 52M30 112c0 30 2 60 4 88M70 112c0 30-2 60-4 88"
           vectorEffect="non-scaling-stroke"
         />
       </g>
+    </svg>
+  );
+}
+
+/** A belt as worn: strap across the waistband, buckle centred at the fly. */
+function WornBelt({ item }: { item: ClientItem | undefined }) {
+  const spec = inferArt({ description: item?.description ?? "", category: item?.category ?? "", slot: "belt", artType: item?.extras?.artType ?? null, artColor: item?.extras?.artColor ?? null });
+  return (
+    <svg className="art worn-belt" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden>
+      <rect x="0.5" y="2" width="99" height="10" rx="1.5" fill={spec.primary} stroke="currentColor" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+      <rect x="43" y="0.5" width="14" height="13" rx="2" fill="none" stroke="#c4c7cd" strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
+      <line x1="50" y1="3" x2="50" y2="11" stroke="#c4c7cd" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -342,14 +355,18 @@ function Fit({
           <FigureOutline />
           {placed.map(({ key, piece, place }) => {
             const it = items.get(piece.id);
-            const style: CSSProperties = {
-              top: `${(place.top / FIG_H) * 100}%`,
-              left: `${place.left}%`,
-              width: `${place.width}%`,
-              aspectRatio: "1",
-              zIndex: place.z,
-              transform: place.flip ? "scaleX(-1)" : undefined,
-            };
+            const worn = piece.slot === "belt";
+            // The worn belt is a thin strap; its button keeps a 40px tap area centred on the waistband.
+            const style: CSSProperties = worn
+              ? { top: `calc(${((place.top + 3.25) / FIG_H) * 100}% - 20px)`, left: `${place.left}%`, width: `${place.width}%`, height: 40, zIndex: place.z, display: "flex", alignItems: "center" }
+              : {
+                  top: `${(place.top / FIG_H) * 100}%`,
+                  left: `${place.left}%`,
+                  width: `${place.width}%`,
+                  aspectRatio: "1",
+                  zIndex: place.z,
+                  transform: place.flip ? "scaleX(-1)" : undefined,
+                };
             return (
               <button
                 key={key}
@@ -360,7 +377,7 @@ function Fit({
                 aria-hidden={key.endsWith("-R") ? true : undefined}
                 onClick={() => setSheet({ piece: piece.original })}
               >
-                <ItemArt item={it} id={piece.id} size={96} />
+                {worn ? <WornBelt item={it} /> : <ItemArt item={it} id={piece.id} size={96} />}
               </button>
             );
           })}
@@ -394,7 +411,7 @@ function Fit({
           aria-label={remaining > 0 ? `Another fit, ${remaining} more` : "Another fit"}
           onClick={() => batchId && skipOutfit(batchId, candidate.outfitId)}
         >
-          Another{remaining > 0 && <span className="count"> · {remaining}</span>}
+          Another
         </button>
         <button className="icon-btn" aria-label="More" onClick={() => setSheet("more")}>
           <Icon name="more" />
@@ -681,7 +698,7 @@ const NOTE_KIND: Record<Insight["kind"], string> = {
 function Notes({ insights, context, prepared }: { insights: Insight[]; context: string; prepared: string | null }) {
   return (
     <details className="notes">
-      <summary>{insights.length ? `Notes from ChatGPT · ${insights.length}` : "About these fits"}</summary>
+      <summary>{insights.length ? "Notes from ChatGPT" : "About these fits"}</summary>
       <ul className="plain">
         {insights.map((i) => (
           <li key={i.insightId} className="note">

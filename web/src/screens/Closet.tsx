@@ -67,7 +67,6 @@ export function Closet() {
                   <ItemArt item={i} size={48} />
                   <span className="row-text">
                     <span className="row-title">{shortName(i)}</span>
-                    <span className="row-meta">{i.id}</span>
                   </span>
                 </button>
                 {i.state.active && <CareToggle item={i} name={shortName(i)} onToggle={(next) => void setItemAvailable(i, next)} />}

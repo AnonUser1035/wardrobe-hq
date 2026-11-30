@@ -65,7 +65,6 @@ export function Laundry() {
                   <ItemArt item={i} size={40} />
                   <span className="row-text grow">
                     <span className="row-title">{shortName(i)}</span>
-                    <span className="row-meta">{i.id}</span>
                   </span>
                   <button
                     className="btn small"
@@ -191,7 +190,6 @@ export function Wash() {
                   <ItemArt item={it} id={l.id} size={44} />
                   <span className="row-text">
                     <span className="row-title">{shortName(it, l.id)}</span>
-                    <span className="row-meta">{l.id}</span>
                   </span>
                 </label>
                 {l.group && l.dirtyUnits > 1 && typeof sel === "number" && (
