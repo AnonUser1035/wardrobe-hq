@@ -45,7 +45,7 @@ export function Settings() {
           </dl>
         )}
         <p className="muted small">
-          Tracking started: {d.settings.trackingStartedAtUtc ? formatLocalDate(d.settings.trackingStartedAtUtc.slice(0, 10)) : "not yet (starts with your first change)"}.
+          Tracking started: {d.settings.trackingStartedAtUtc ? formatInstant(d.settings.trackingStartedAtUtc, { weekday: "short", month: "short", day: "numeric" }) : "not yet (starts with your first change)"}.
         </p>
       </section>
 

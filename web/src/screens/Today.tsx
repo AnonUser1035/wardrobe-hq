@@ -121,7 +121,7 @@ export function Today() {
           </button>
         </p>
       )}
-      {t.insights.length > 0 && <Notes insights={t.insights} context={t.batch?.contextSummary ?? ""} />}
+      {t.batch && <Notes insights={t.insights} context={t.batch.contextSummary} prepared={t.kind === "today" ? t.batch.generatedAtUtc : null} />}
     </div>
   );
 }
@@ -207,8 +207,7 @@ function FitPage({
       bucket={bucket}
       candidate={current.candidate}
       deprioritized={current.deprioritized}
-      position={view.eligible.indexOf(current) + 1}
-      total={view.eligible.length}
+      remaining={list.length - 1}
       data={data}
       items={items}
       ctx={ctx}
@@ -276,8 +275,7 @@ function Fit({
   bucket,
   candidate,
   deprioritized,
-  position,
-  total,
+  remaining,
   data,
   items,
   ctx,
@@ -285,8 +283,7 @@ function Fit({
   bucket: StyleBucket;
   candidate: Candidate;
   deprioritized: boolean;
-  position: number;
-  total: number;
+  remaining: number;
   data: StateResponse;
   items: Map<string, ClientItem>;
   ctx: TodayContext;
@@ -305,7 +302,9 @@ function Fit({
 
   // Garments placed on the body; shoes drawn as a pair.
   const placed: { key: string; piece: Piece; place: Place }[] = [];
+  const hasShoes = pieces.some((p) => p.slot === "footwear");
   for (const p of pieces) {
+    if (p.slot === "socks" && hasShoes) continue; // hidden by the shoes; the rail still lists them
     if (p.slot === "footwear") {
       placed.push({ key: `${p.id}-L`, piece: p, place: PLACE.shoeL! }, { key: `${p.id}-R`, piece: p, place: PLACE.shoeR! });
     } else if (p.slot === "top") placed.push({ key: p.id, piece: p, place: hasLayer ? PLACE.topUnderLayer! : PLACE.top! });
@@ -317,17 +316,11 @@ function Fit({
   const order: (Slot | "other")[] = ["accessory", "other", "layer", "top", "belt", "bottom", "socks", "footwear"];
   const railPieces = [...pieces].sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
   const rails = spaceRails(railPieces.map((p, i) => ({ piece: p, side: i % 2 === 0 ? "left" : "right", anchor: ANCHOR[p.slot === "other" ? "accessory" : p.slot] ?? 120 })));
-  const yPct = (units: number) => 3 + (units / FIG_H) * 94;
+  const yAt = (units: number) => `calc(36px + (100% - 48px) * ${(units / FIG_H).toFixed(4)})`;
 
   return (
     <>
       <div className={`stage ${bucket.toLowerCase()}`}>
-        {data.today.kind === "today" && data.today.batch && (
-          <span className="stage-meta">Prepared {formatInstant(data.today.batch.generatedAtUtc, { weekday: "short", hour: "numeric", minute: "2-digit" })}</span>
-        )}
-        <span className="stage-count" aria-label={`Fit ${position} of ${total}`}>
-          {position} / {total}
-        </span>
         <div className="figure">
           <FigureOutline />
           {placed.map(({ key, piece, place }) => {
@@ -363,7 +356,7 @@ function Fit({
                 const it = items.get(piece.id);
                 if (!it) return null;
                 return (
-                  <div key={piece.id} className="rail-item" style={{ top: `${yPct(anchor)}%` }}>
+                  <div key={piece.id} className="rail-item" style={{ top: yAt(anchor) }}>
                     <CareToggle item={it} name={shortName(it)} onToggle={(next) => void setItemAvailable(it, next, { outfitRef: candidate.outfitId, batchId, outfitItems: shown })} />
                     <span className="rail-name" aria-hidden>
                       {pieceLabel(it)}
@@ -375,22 +368,26 @@ function Fit({
         ))}
       </div>
 
-      <p className="fit-note">
-        {edited ? <>Your swap of: {candidate.rationale}</> : candidate.rationale}
-        {(candidate.gaps || deprioritized) && <span className="muted">{[candidate.gaps, deprioritized ? "You wore this recently." : ""].filter(Boolean).join(" ")}</span>}
-      </p>
-
       <div className="fit-actions">
         <button className="btn primary" onClick={() => setSheet("wear")}>
           Wore this
         </button>
-        <button className="btn" onClick={() => batchId && skipOutfit(batchId, candidate.outfitId)}>
-          Another
+        <button
+          className="btn"
+          aria-label={remaining > 0 ? `Another fit, ${remaining} more` : "Another fit"}
+          onClick={() => batchId && skipOutfit(batchId, candidate.outfitId)}
+        >
+          Another{remaining > 0 && <span className="count"> · {remaining}</span>}
         </button>
         <button className="icon-btn" aria-label="More" onClick={() => setSheet("more")}>
           <Icon name="more" />
         </button>
       </div>
+
+      <p className="fit-note">
+        {edited ? <>Your swap of: {candidate.rationale}</> : candidate.rationale}
+        {(candidate.gaps || deprioritized) && <span className="muted">{[candidate.gaps, deprioritized ? "You wore this recently." : ""].filter(Boolean).join(" ")}</span>}
+      </p>
 
       <Sheet open={sheet === "wear"} onClose={close} title="Wore this">
         {sheet === "wear" && <WearForm shown={shown} items={items} candidate={candidate} swaps={Object.entries(swaps).map(([from, s]) => ({ from, to: s.to, source: s.source }))} onDone={close} />}
@@ -555,9 +552,11 @@ function WearForm({
           );
         })}
       </ul>
-      <button className="btn primary block" onClick={submit} disabled={busy}>
-        {busy ? "Saving…" : "Save"}
-      </button>
+      <div className="sheet-foot">
+        <button className="btn primary block" onClick={submit} disabled={busy}>
+          {busy ? "Saving…" : "Save"}
+        </button>
+      </div>
     </div>
   );
 }
@@ -662,10 +661,10 @@ const NOTE_KIND: Record<Insight["kind"], string> = {
   note: "Note",
 };
 
-function Notes({ insights, context }: { insights: Insight[]; context: string }) {
+function Notes({ insights, context, prepared }: { insights: Insight[]; context: string; prepared: string | null }) {
   return (
     <details className="notes">
-      <summary>Notes from ChatGPT · {insights.length}</summary>
+      <summary>{insights.length ? `Notes from ChatGPT · ${insights.length}` : "About these fits"}</summary>
       <ul className="plain">
         {insights.map((i) => (
           <li key={i.insightId} className="note">
@@ -676,10 +675,10 @@ function Notes({ insights, context }: { insights: Insight[]; context: string }) 
             {i.evidence && <div className="muted tiny">{i.evidence}</div>}
           </li>
         ))}
-        {context && (
+        {(context || prepared) && (
           <li className="note">
-            <div className="note-kind">Context used</div>
-            <div className="small">{context}</div>
+            <div className="note-kind">{prepared ? `Prepared ${formatInstant(prepared, { weekday: "short", hour: "numeric", minute: "2-digit" })}` : "Context used"}</div>
+            {context && <div className="small">{context}</div>}
           </li>
         )}
       </ul>

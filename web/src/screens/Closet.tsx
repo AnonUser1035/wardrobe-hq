@@ -179,7 +179,7 @@ export function ItemDetail({ id }: { id: string }) {
           <dt>Worn</dt>
           <dd>
             {d.settings.trackingStartedAtUtc
-              ? `${plural(s.wearsSinceTracking, "time")} since ${formatLocalDate(d.settings.trackingStartedAtUtc.slice(0, 10))}${s.lastWornLocalDate ? `, last ${formatLocalDate(s.lastWornLocalDate)}` : ""}`
+              ? `${plural(s.wearsSinceTracking, "time")} since ${formatInstant(d.settings.trackingStartedAtUtc, { weekday: "short", month: "short", day: "numeric" })}${s.lastWornLocalDate ? `, last ${formatLocalDate(s.lastWornLocalDate)}` : ""}`
               : "Not tracked yet"}
           </dd>
         </dl>

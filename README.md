@@ -1,9 +1,10 @@
 # Wardrobe HQ
 
-A small personal wardrobe web app for the phone. It shows three outfit options (Safe,
-Styled, Wildcard) from a prepared pool. From there you can swap a piece, dismiss
-an option, mark clothes dirty and restore them after laundry. Availability is
-always checked live, so dirty clothes never appear in a suggestion.
+A small personal wardrobe web app for the phone. Today shows one complete fit at a
+time as a dressed figure, and you swipe between Safe, Styled and Wildcard. Beside the
+figure, each piece has a care-symbol toggle: a hanger for available, a washtub for in
+the wash. Closet and Laundry keep that availability honest, and dirty clothes never
+appear in a fit.
 
 - **No AI in the app or API.** A ChatGPT scheduled task writes outfit batches into
   the same private Google Sheet ([docs/chatgpt-setup.md](docs/chatgpt-setup.md)).
@@ -11,6 +12,8 @@ always checked live, so dirty clothes never appear in a suggestion.
   ([docs/data-contract.md](docs/data-contract.md)).
 - **Garment pictures are generated illustrations** (shape and colour inferred
   from each description), clearly labelled, not photos.
+- **Design records:** `web/PRODUCT.md` and `web/.impeccable/` (product truth and
+  the Today surface's direction contract) feed the design tooling.
 
 ```
 GitHub Pages (static app) ──Authorization: Bearer <Google ID token>──▶ Cloudflare Worker ──service account──▶ Google Sheet ◀── ChatGPT scheduled task

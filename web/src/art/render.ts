@@ -37,7 +37,8 @@ function resolve(spec: ArtSpec): Palette {
   const t = opt(spec.trim);
   return {
     p,
-    o: outlineFor(p),
+    // One label-ink outline for every garment (follows the theme via currentColor).
+    o: "currentColor",
     s: opt(spec.secondary),
     a: opt(spec.accent),
     t,
@@ -60,8 +61,9 @@ function strokePath(d: string, stroke: string, sw = 1.4, opacity = 0.6, extra = 
   return `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" opacity="${opacity}"${extra}/>`;
 }
 
-function dropShadow(d: string): string {
-  return `<path d="${d}" fill="#000000" opacity="0.14" transform="translate(1.6 2.2)"/>`;
+/** No hard offset shadows: garments sit flat, like print on a label. */
+function dropShadow(_d: string): string {
+  return "";
 }
 
 function groundShadow(cx: number, cy: number, rx: number): string {
@@ -461,7 +463,7 @@ function drawShoe(spec: ArtSpec, c: Palette, id: string): string {
     out += strokePath("M15 41.8 Q24 42 31.5 45.6", c.detail, 1.3, 0.5);
     out += laces(c, [[49, 37.2], [53.6, 39.6], [58.2, 42], [62.8, 44.2]]);
     out += fillPath(upper, "none", c.o);
-    out += fillPath(sole, soleCol, outlineFor(soleCol));
+    out += fillPath(sole, soleCol, "currentColor");
     out += strokePath("M12.5 67.6 L94.6 67.6", outlineFor(soleCol), 1, 0.35);
   } else if (kind === "runner") {
     const upper =
@@ -483,7 +485,7 @@ function drawShoe(spec: ArtSpec, c: Palette, id: string): string {
     out += strokePath("M45 37 Q57 45 71 46.5", c.detail, 1.2, 0.55);
     out += laces(c, [[50.5, 37.4], [55, 39.6], [59.5, 41.8], [64, 43.6]]);
     out += fillPath(upper, "none", c.o);
-    out += fillPath(sole, soleCol, outlineFor(soleCol));
+    out += fillPath(sole, soleCol, "currentColor");
     out += strokePath("M13 72.2 Q55 71.6 94.5 69.4", shade(soleCol, -0.3), 2, 0.9);
     out += strokePath("M20 66 Q35 63.5 50 66 Q65 68.5 80 65.5", outlineFor(soleCol), 1, 0.35);
   } else if (kind === "boot") {
@@ -506,9 +508,9 @@ function drawShoe(spec: ArtSpec, c: Palette, id: string): string {
     out += laces(c, [[48.5, 32.8], [53, 35.4], [57.5, 38], [62, 40.4]]);
     for (const [x, y] of [[46.4, 30.6], [51, 33.2], [55.6, 35.8], [60.2, 38.2]] as const) out += circle(x, y, 1, "#c1c4c9", c.o, 0.5);
     out += fillPath(upper, "none", c.o);
-    out += fillPath("M14 62 L94.5 62 L94.5 64.8 L14 64.8 Z", shade(soleCol, 0.12), outlineFor(soleCol), 1);
+    out += fillPath("M14 62 L94.5 62 L94.5 64.8 L14 64.8 Z", shade(soleCol, 0.12), "currentColor", 1);
     out += strokePath("M16 63.4 L92.5 63.4", "#cdb68a", 0.9, 0.9, ` stroke-dasharray="1.5 1.2"`);
-    out += fillPath(lug, soleCol, outlineFor(soleCol), 1.4);
+    out += fillPath(lug, soleCol, "currentColor", 1.4);
   } else {
     // dress shoe
     const upper = "M11 61 L11.5 49 Q12 44 19 44 L35 44.5 Q43 45 49 41.5 L56 40.5 Q74 42 88 50 Q96.5 54.5 95 61 Z";

@@ -32,9 +32,9 @@ test("first run asks what's available; then each style shows one whole fit", asy
   await page.getByRole("button", { name: /Save \d+ changes/ }).click();
   await expect(page.getByRole("tab", { name: "Safe" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: "Wore this" })).toHaveCount(3);
-  await expect(fit(page, "Safe").locator(".stage-count")).toHaveText("1 / 3");
+  await expect(fit(page, "Safe").getByRole("button", { name: "Another fit, 2 more" })).toBeVisible();
   // The retired item's fit is never offered even though everything is available.
-  await expect(fit(page, "Wildcard").locator(".stage-count")).toHaveText("1 / 2");
+  await expect(fit(page, "Wildcard").getByRole("button", { name: "Another fit, 1 more" })).toBeAttached();
 });
 
 test("flipping a piece to the wash removes every fit with it, and it stays that way after reload", async ({ page }) => {
@@ -102,14 +102,12 @@ test("undo restores the previous state and keeps history", async ({ page }) => {
 test("another walks the saved pool and ends in an honest empty state", async ({ page }) => {
   await confirmAllAvailable(page);
   const safe = fit(page, "Safe");
-  await expect(safe.locator(".stage-count")).toHaveText("1 / 3");
-  await safe.getByRole("button", { name: "Another" }).click();
-  await expect(safe.locator(".stage-count")).toHaveText("2 / 3");
-  await safe.getByRole("button", { name: "Another" }).click();
-  await safe.getByRole("button", { name: "Another" }).click();
+  await safe.getByRole("button", { name: "Another fit, 2 more" }).click();
+  await safe.getByRole("button", { name: "Another fit, 1 more" }).click();
+  await safe.getByRole("button", { name: "Another fit", exact: true }).click();
   await expect(safe.getByRole("heading", { name: "No Safe fit available" })).toBeVisible();
   await safe.getByRole("button", { name: "Start over" }).click();
-  await expect(safe.locator(".stage-count")).toHaveText("1 / 3");
+  await expect(safe.getByRole("button", { name: "Another fit, 2 more" })).toBeVisible();
 });
 
 test("tapping a piece offers suggested swaps first and marks the swap", async ({ page }) => {
