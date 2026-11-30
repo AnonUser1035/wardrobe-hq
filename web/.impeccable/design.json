@@ -1,637 +1,479 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T00:24:45+00:00",
+  "generatedAt": "2026-11-29T00:00:00Z",
   "title": "Design System: Wardrobe HQ",
   "extensions": {
     "colorMeta": {
-      "label-ink": {
+      "ink": {
         "role": "primary",
-        "displayName": "Label Ink",
-        "canonical": "oklch(20.9% 0.010 268.2)",
-        "cssVar": "--ink",
-        "dark": "#eef0f3",
+        "displayName": "Ink",
+        "canonical": "oklch(22.7% 0.004 286)",
         "tonalRamp": [
           "#0b0b0c",
-          "#232426",
-          "#3e4044",
-          "#5b5d63",
-          "#7e8086",
-          "#a3a4a9",
-          "#c9cace",
-          "#edeef0"
+          "#252526",
+          "#424243",
+          "#616163",
+          "#828284",
+          "#a5a5a7",
+          "#c9c9ca",
+          "#eeeeef"
         ]
       },
       "ink-secondary": {
         "role": "neutral",
         "displayName": "Ink Secondary",
-        "canonical": "oklch(48.5% 0.020 267.6)",
-        "cssVar": "--ink-2",
-        "dark": "#a3a8b2",
+        "canonical": "oklch(40.2% 0.003 286)",
         "tonalRamp": [
-          "#0a0b0e",
-          "#222429",
-          "#3c4047",
-          "#595d68",
-          "#7b808c",
-          "#a1a4ae",
-          "#c8cad1",
-          "#edeef2"
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616163",
+          "#828284",
+          "#a5a5a6",
+          "#c9c9ca",
+          "#eeeeef"
         ]
       },
       "ink-tertiary": {
         "role": "neutral",
         "displayName": "Ink Tertiary",
-        "canonical": "oklch(57.2% 0.018 266.2)",
-        "cssVar": "--ink-3",
-        "dark": "#8a8f99",
-        "tonalRamp": [
-          "#0a0b0d",
-          "#222428",
-          "#3d4046",
-          "#595e67",
-          "#7c808a",
-          "#a1a5ad",
-          "#c8cad0",
-          "#edeef2"
-        ]
-      },
-      "rinse-blue": {
-        "role": "secondary",
-        "displayName": "Rinse Blue",
-        "canonical": "oklch(52.0% 0.183 263.8)",
-        "cssVar": "--rinse",
-        "dark": "#8eaeff",
-        "tonalRamp": [
-          "#030920",
-          "#0d204d",
-          "#1c3a80",
-          "#2c56b6",
-          "#4b7ae2",
-          "#7ca3f4",
-          "#aecbff",
-          "#deefff"
-        ]
-      },
-      "rinse-tape": {
-        "role": "secondary",
-        "displayName": "Rinse Tape",
-        "canonical": "oklch(93.9% 0.022 265.8)",
-        "cssVar": "--rinse-tape",
-        "dark": "#1d2740",
-        "tonalRamp": [
-          "#0a0b0e",
-          "#222429",
-          "#3c4048",
-          "#585e69",
-          "#7b808c",
-          "#a0a5ae",
-          "#c7cad1",
-          "#eceef3"
-        ]
-      },
-      "rinse-on-woven": {
-        "role": "secondary",
-        "displayName": "Rinse on Woven",
-        "canonical": "oklch(81.3% 0.093 268.8)",
-        "cssVar": "--rinse-on-woven",
-        "dark": "#a9c0ff",
-        "tonalRamp": [
-          "#070b16",
-          "#1b2339",
-          "#323e61",
-          "#4b5b8c",
-          "#6b7eb3",
-          "#94a4ce",
-          "#bfcae8",
-          "#e7eeff"
-        ]
-      },
-      "ground": {
-        "role": "neutral",
-        "displayName": "Ground",
-        "canonical": "oklch(96.7% 0.003 264.5)",
-        "cssVar": "--ground",
-        "dark": "#0f1013",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#242425",
-          "#3f4041",
-          "#5d5e5f",
-          "#7f8082",
-          "#a4a4a6",
-          "#cacacb",
-          "#eeeeef"
-        ]
-      },
-      "label-tape": {
-        "role": "neutral",
-        "displayName": "Label Tape",
-        "canonical": "oklch(100.0% 0.000 89.9)",
-        "cssVar": "--tape",
-        "dark": "#1a1c21",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
-        ]
-      },
-      "tape-recessed": {
-        "role": "neutral",
-        "displayName": "Recessed Tape",
-        "canonical": "oklch(94.0% 0.006 264.5)",
-        "cssVar": "--tape-2",
-        "dark": "#23262c",
+        "canonical": "oklch(55.7% 0.008 286)",
         "tonalRamp": [
           "#0b0b0c",
-          "#232425",
-          "#3f4042",
-          "#5c5e60",
-          "#7f8083",
-          "#a3a4a7",
-          "#c9cacc",
-          "#eeeeef"
-        ]
-      },
-      "rule": {
-        "role": "neutral",
-        "displayName": "Rule",
-        "canonical": "oklch(89.4% 0.009 264.5)",
-        "cssVar": "--rule",
-        "dark": "#2e3138",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#232426",
-          "#3e4043",
-          "#5b5e62",
-          "#7e8085",
-          "#a3a5a8",
-          "#c9cacd",
+          "#252527",
+          "#424245",
+          "#616165",
+          "#828286",
+          "#a4a4a8",
+          "#c9c9cc",
           "#eeeef0"
-        ]
-      },
-      "woven-black": {
-        "role": "neutral",
-        "displayName": "Woven Black",
-        "canonical": "oklch(19.6% 0.006 271.1)",
-        "cssVar": "--woven",
-        "dark": "#08090b",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#232425",
-          "#3f4042",
-          "#5c5d61",
-          "#7f8084",
-          "#a3a4a7",
-          "#cacacc",
-          "#eeeef0"
-        ]
-      },
-      "thread": {
-        "role": "neutral",
-        "displayName": "Thread",
-        "canonical": "oklch(93.7% 0.008 91.5)",
-        "cssVar": "--thread",
-        "dark": "#e7e5df",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#252422",
-          "#41403c",
-          "#5f5d59",
-          "#82807b",
-          "#a6a4a1",
-          "#cbcac8",
-          "#efeeed"
-        ]
-      },
-      "thread-dim": {
-        "role": "neutral",
-        "displayName": "Thread Dim",
-        "canonical": "oklch(68.9% 0.009 91.5)",
-        "cssVar": "--thread-2",
-        "dark": "#8c8a85",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#252422",
-          "#41403c",
-          "#5f5d59",
-          "#82807b",
-          "#a6a4a0",
-          "#cbcac7",
-          "#efeeed"
-        ]
-      },
-      "stage-safe": {
-        "role": "neutral",
-        "displayName": "Safe Stage Tint",
-        "canonical": "oklch(93.9% 0.006 255.5)",
-        "cssVar": "--stage-safe",
-        "dark": "#1b1e24",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#232425",
-          "#3e4042",
-          "#5c5e61",
-          "#7e8084",
-          "#a3a5a7",
-          "#c9cacc",
-          "#eeeeef"
-        ]
-      },
-      "stage-styled": {
-        "role": "neutral",
-        "displayName": "Styled Stage Tint",
-        "canonical": "oklch(93.4% 0.009 150.7)",
-        "cssVar": "--stage-styled",
-        "dark": "#1a201c",
-        "tonalRamp": [
-          "#0a0b0b",
-          "#232523",
-          "#3d413e",
-          "#5a5f5b",
-          "#7d827e",
-          "#a2a6a2",
-          "#c8cbc9",
-          "#edefed"
-        ]
-      },
-      "stage-wildcard": {
-        "role": "neutral",
-        "displayName": "Wildcard Stage Tint",
-        "canonical": "oklch(93.2% 0.012 317.7)",
-        "cssVar": "--stage-wildcard",
-        "dark": "#201b22",
-        "tonalRamp": [
-          "#0c0b0c",
-          "#252326",
-          "#423e43",
-          "#605c62",
-          "#837e85",
-          "#a7a3a8",
-          "#ccc9cd",
-          "#efeef0"
-        ]
-      },
-      "figure-line": {
-        "role": "neutral",
-        "displayName": "Figure Line",
-        "canonical": "oklch(83.1% 0.012 259.8)",
-        "cssVar": "--figure-line",
-        "dark": "#3a3e46",
-        "tonalRamp": [
-          "#0a0b0d",
-          "#222427",
-          "#3d4044",
-          "#5a5e64",
-          "#7c8087",
-          "#a1a5aa",
-          "#c8cbce",
-          "#edeef1"
-        ]
-      },
-      "art-line": {
-        "role": "neutral",
-        "displayName": "Art Line",
-        "canonical": "oklch(30.1% 0.013 267.1)",
-        "cssVar": "--art-line",
-        "dark": "#646975",
-        "tonalRamp": [
-          "#0a0b0d",
-          "#232427",
-          "#3e4045",
-          "#5b5e64",
-          "#7d8088",
-          "#a2a4ab",
-          "#c9cacf",
-          "#edeef1"
         ]
       },
       "on-ink": {
         "role": "neutral",
         "displayName": "On Ink",
-        "canonical": "oklch(100.0% 0.000 89.9)",
-        "cssVar": "--on-ink",
-        "dark": "#0f1013",
+        "canonical": "#ffffff",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#808080",
-          "#a4a4a4",
-          "#cacaca",
-          "#eeeeee"
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616163",
+          "#828284",
+          "#a5a5a7",
+          "#c9c9ca",
+          "#eeeeef"
         ]
       },
-      "alert": {
-        "role": "tertiary",
-        "displayName": "Alert",
-        "canonical": "oklch(50.1% 0.178 28.7)",
-        "cssVar": "--alert",
-        "dark": "#ff8a7e",
+      "wash-navy": {
+        "role": "secondary",
+        "displayName": "Wash Navy",
+        "canonical": "oklch(37.4% 0.087 259)",
         "tonalRamp": [
-          "#1b0302",
-          "#440e09",
-          "#721d16",
-          "#a32d24",
-          "#cf5144",
-          "#e78578",
-          "#fdb6ab",
-          "#ffe3dc"
+          "#030b1a",
+          "#16253d",
+          "#2d4264",
+          "#45628e",
+          "#6683b2",
+          "#8da6ce",
+          "#b6cbeb",
+          "#e0f0ff"
         ]
       },
-      "alert-tape": {
-        "role": "tertiary",
-        "displayName": "Alert Tape",
-        "canonical": "oklch(94.8% 0.020 25.2)",
-        "cssVar": "--alert-tape",
-        "dark": "#3a1d1a",
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#f3f3f5",
         "tonalRamp": [
-          "#0d0a0a",
-          "#282222",
-          "#473d3c",
-          "#675a59",
-          "#8b7c7b",
-          "#ada1a0",
-          "#d1c8c7",
-          "#f2eded"
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616163",
+          "#828284",
+          "#a5a5a7",
+          "#c9c9ca",
+          "#eeeeef"
         ]
       },
-      "alert-strong": {
-        "role": "tertiary",
-        "displayName": "Alert Strong",
-        "canonical": "oklch(42.8% 0.149 28.7)",
-        "cssVar": "--alert-strong",
-        "dark": "#8f1f18",
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#ffffff",
         "tonalRamp": [
-          "#190403",
-          "#40130f",
-          "#6b261f",
-          "#993a30",
-          "#c45c50",
-          "#de8b80",
-          "#f5bab1",
-          "#ffe5df"
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616163",
+          "#828284",
+          "#a5a5a7",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Fill",
+        "canonical": "oklch(93.2% 0.005 286)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424244",
+          "#616164",
+          "#828285",
+          "#a5a5a7",
+          "#c9c9cb",
+          "#eeeef0"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#e2e2e6",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424244",
+          "#616164",
+          "#828285",
+          "#a5a5a7",
+          "#c9c9cb",
+          "#eeeef0"
+        ]
+      },
+      "press": {
+        "role": "neutral",
+        "displayName": "Press",
+        "canonical": "rgb(28 28 30 / 0.06)"
+      },
+      "art-line": {
+        "role": "neutral",
+        "displayName": "Art Line",
+        "canonical": "oklch(30.1% 0.013 267)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#232529",
+          "#404247",
+          "#5e6168",
+          "#7f828a",
+          "#a2a5ac",
+          "#c7c9ce",
+          "#edeef2"
+        ]
+      },
+      "figure-line": {
+        "role": "neutral",
+        "displayName": "Figure Line",
+        "canonical": "oklch(82.2% 0.008 286)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252527",
+          "#424245",
+          "#616165",
+          "#828287",
+          "#a4a4a9",
+          "#c9c9cc",
+          "#eeeef1"
+        ]
+      },
+      "seg-thumb": {
+        "role": "neutral",
+        "displayName": "Segment Thumb",
+        "canonical": "#ffffff"
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Scrim",
+        "canonical": "rgb(10 12 16 / 40%)"
+      },
+      "ink-dark": {
+        "role": "primary",
+        "displayName": "Ink (dark)",
+        "canonical": "oklch(96.2% 0.003 286)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616162",
+          "#828284",
+          "#a5a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "wash-navy-dark": {
+        "role": "secondary",
+        "displayName": "Wash Navy (dark)",
+        "canonical": "oklch(78.8% 0.067 264)",
+        "tonalRamp": [
+          "#060b17",
+          "#1b2538",
+          "#34425d",
+          "#4f6185",
+          "#7082a8",
+          "#95a5c6",
+          "#bccae4",
+          "#e5efff"
+        ]
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Ground (dark)",
+        "canonical": "oklch(17.3% 0.006 271)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#414245",
+          "#606165",
+          "#818286",
+          "#a4a5a8",
+          "#c8c9cc",
+          "#eeeef0"
+        ]
+      },
+      "surface-dark": {
+        "role": "neutral",
+        "displayName": "Surface (dark)",
+        "canonical": "oklch(23.1% 0.008 275)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#242527",
+          "#414245",
+          "#606165",
+          "#818287",
+          "#a4a5a9",
+          "#c8c9cc",
+          "#eeeef1"
         ]
       }
     },
     "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Italic Newsreader screen titles (h1): the Today date, Closet, Laundry, Settings."
+      },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Screen heading at top left (the date on Today)."
+        "purpose": "Italic Newsreader sheet titles and empty-stage titles."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Sheet titles, section headings, empty-state titles."
-      },
-      "title-small": {
-        "displayName": "Title Small",
-        "purpose": "Minor headings inside sheets and settings."
+        "purpose": "Plain sans h2 section headings."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running text; root size 17px, so rem scales from 17."
+        "purpose": "Default text, 17px system sans."
       },
-      "control": {
-        "displayName": "Control",
-        "purpose": "Buttons and style tabs."
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Secondary copy and small buttons."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Field labels, group titles, sub-heads; sentence case."
+        "purpose": "Field labels, segmented options, group titles above inset panels."
       },
-      "label-id": {
-        "displayName": "Label ID",
-        "purpose": "Garment IDs and meta lines in tabular figures, like printed label lines."
+      "label-meta": {
+        "displayName": "Meta",
+        "purpose": "IDs, counts and row metadata in tabular numerals."
       },
-      "tab-label": {
+      "label-tab": {
         "displayName": "Tab Label",
-        "purpose": "Woven tab bar labels."
+        "purpose": "Bottom tab-bar captions."
       }
     },
     "shadows": [
       {
-        "name": "segment-lift",
-        "value": "0 1px 2px rgb(0 0 0 / 10%), 0 1px 1px rgb(0 0 0 / 4%)",
-        "purpose": "Selected option in a segmented control."
+        "name": "segmented-thumb",
+        "value": "0 1px 2px rgb(0 0 0 / 12%), 0 0 0 0.5px rgb(0 0 0 / 4%)",
+        "purpose": "Lifts the selected segment off its track (light)."
       },
       {
-        "name": "rail-chip",
-        "value": "0 1px 2px rgb(0 0 0 / 8%)",
-        "purpose": "Round care toggles floating on the stage."
-      },
-      {
-        "name": "sheet",
-        "value": "0 -8px 30px rgb(0 0 0 / 18%)",
-        "purpose": "Bottom sheets."
-      },
-      {
-        "name": "sheet-backdrop",
-        "value": "rgb(10 12 16 / 42%)",
-        "purpose": "Backdrop behind an open sheet (background, not shadow)."
+        "name": "segmented-thumb-dark",
+        "value": "0 0 0 0.5px rgb(255 255 255 / 8%)",
+        "purpose": "Selected segment edge in dark mode."
       },
       {
         "name": "toast",
-        "value": "0 8px 24px rgb(0 0 0 / 22%)",
-        "purpose": "Woven toasts above the tab bar."
+        "value": "0 8px 24px rgb(0 0 0 / 18%)",
+        "purpose": "Floats the ink toast above content and the tab bar."
       }
     ],
     "motion": [
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "The single easing curve for presses, settles and rises."
+        "purpose": "All press, settle and rise motion."
       },
       {
         "name": "press",
         "value": "120ms",
-        "purpose": "Button and garment press scale (0.98; care toggles 0.94)."
+        "purpose": "Button press scale (0.98; care toggle 0.95) and background change."
       },
       {
-        "name": "care-colour",
+        "name": "care-state",
         "value": "150ms ease",
-        "purpose": "Care toggle colour and border changes; details chevron rotation."
+        "purpose": "Care toggle colour and border change; disclosure chevron rotation."
       },
       {
         "name": "stage-settle",
         "value": "240ms",
-        "purpose": "Stage enters from opacity 0.35 and scale 0.985."
+        "purpose": "Stage enters from opacity 0.4, scale 0.99."
       },
       {
         "name": "sheet-rise",
         "value": "220ms",
-        "purpose": "Sheet rises 32px; toasts use the same keyframes at 200ms."
+        "purpose": "Sheet rises 28px on open (toast: 200ms)."
       },
       {
         "name": "reduced-motion",
         "value": "1ms",
-        "purpose": "All animation and transition durations collapse under prefers-reduced-motion."
+        "purpose": "All animation and transition durations under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "column",
-        "value": "560px",
-        "purpose": "Max width of the single app column and sheets; there are no layout breakpoints."
+        "name": "column-max",
+        "value": "560px"
       },
       {
-        "name": "stage-height",
-        "value": "clamp(380px, 58dvh, 600px)",
-        "purpose": "Today stage height."
+        "name": "color-scheme-dark",
+        "value": "prefers-color-scheme: dark"
       }
-    ],
-    "focus": {
-      "value": "outline: 2px solid var(--ink); outline-offset: 2px",
-      "purpose": "Global :focus-visible ring in ink. Caret is ink; ::selection is tape-2 behind ink. Rinse is never used for focus.",
-      "onWoven": "On the woven band (tab bar, toasts) the ring is drawn in thread (--thread) so it stays visible."
-    },
-    "darkMode": {
-      "strategy": "prefers-color-scheme: dark redefines every :root token; values recorded per colour under colorMeta.*.dark. care-bg is #ffffff light, #2b2e35 dark."
-    }
+    ]
   },
   "components": [
     {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one committing action per view, filled in label ink.",
-      "html": "<button class=\"ds-btn-primary\">Wore this</button>",
-      "css": ".ds-btn-primary { font-family: var(--font, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease; border: 1px solid var(--ink, #16181d); background: var(--ink, #16181d); color: var(--on-ink, #fff); } .ds-btn-primary:active { transform: scale(0.98); opacity: 0.88; } .ds-btn-primary:focus-visible { outline: 2px solid var(--ink, #16181d); outline-offset: 2px; }"
+      "description": "The single ink action per decision, e.g. Wore this.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Wore this</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:var(--r-control,10px);font:600 0.95rem/1 var(--sans, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);cursor:pointer;transition:background-color 120ms ease,transform 120ms cubic-bezier(0.16,1,0.3,1);}.ds-btn:active{transform:scale(0.98);}.ds-btn:focus-visible{outline:2px solid var(--ink,#1c1c1e);outline-offset:2px;}.ds-btn-primary{background:var(--ink,#1c1c1e);border:1px solid var(--ink,#1c1c1e);color:var(--on-ink,#fff);}.ds-btn-primary:hover{background:var(--ink-2,#48484a);border-color:var(--ink-2,#48484a);}.ds-btn-primary:active{background:var(--ink-2,#48484a);}"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Label-tape button with a hairline rule border for alternative actions.",
-      "html": "<button class=\"ds-btn-secondary\">Another <span class=\"ds-count\">\u00b7 2</span></button>",
-      "css": ".ds-btn-secondary { font-family: var(--font, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease; border: 1px solid var(--rule, #d9dce2); background: var(--tape, #fff); color: var(--ink, #16181d); } .ds-btn-secondary .ds-count { color: var(--ink-3, #737883); font-weight: 500; font-variant-numeric: tabular-nums; } .ds-btn-secondary:active { transform: scale(0.98); background: var(--tape-2, #e9ebef); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--ink, #16181d); outline-offset: 2px; }"
+      "description": "White tile with a hairline for the alternative action, e.g. Another.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Another</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:var(--r-control,10px);font:600 0.95rem/1 var(--sans, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);cursor:pointer;transition:background-color 120ms ease,transform 120ms cubic-bezier(0.16,1,0.3,1);}.ds-btn:active{transform:scale(0.98);}.ds-btn:focus-visible{outline:2px solid var(--ink,#1c1c1e);outline-offset:2px;}.ds-btn-secondary{background:var(--surface,#fff);border:1px solid var(--rule,#e2e2e6);color:var(--ink,#1c1c1e);}.ds-btn-secondary:hover,.ds-btn-secondary:active{background:var(--fill,#e8e8ec);}"
     },
     {
       "name": "Care Toggle",
       "kind": "custom",
-      "refersTo": "care-toggle-rack",
-      "description": "Binary availability switch drawn as a care symbol: hanger on the rack, washtub in rinse blue for in the wash, dashed hanger when unconfirmed.",
-      "html": "<div class=\"ds-care-row\"><button class=\"ds-care\" role=\"switch\" aria-checked=\"true\" aria-label=\"Available\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7.2V6.6c0-.5.3-.8.7-1.1.6-.4 1.1-.9 1.1-1.7A1.8 1.8 0 0 0 12 2a1.8 1.8 0 0 0-1.8 1.8M12 7.2 3.4 14c-.8.6-.4 1.8.6 1.8h16c1 0 1.4-1.2.6-1.8L12 7.2\"/></svg></button><button class=\"ds-care\" role=\"switch\" aria-checked=\"false\" aria-label=\"In the wash\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 9.5l2 8.7c.1.5.6.8 1 .8h12c.4 0 .9-.3 1-.8l2-8.7M3.6 9.6c1.4 1.1 2.8 1.1 4.2 0 1.4-1.1 2.8-1.1 4.2 0 1.4 1.1 2.8 1.1 4.2 0 1.4-1.1 2.8-1.1 4.2 0\"/></svg></button><button class=\"ds-care ds-unconfirmed\" role=\"switch\" aria-checked=\"false\" aria-label=\"Unconfirmed\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7.2V6.6c0-.5.3-.8.7-1.1.6-.4 1.1-.9 1.1-1.7A1.8 1.8 0 0 0 12 2a1.8 1.8 0 0 0-1.8 1.8M12 7.2 3.4 14c-.8.6-.4 1.8.6 1.8h16c1 0 1.4-1.2.6-1.8L12 7.2\"/></svg></button></div>",
-      "css": ".ds-care-row { display: flex; gap: 12px; } .ds-care { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--rule, #d9dce2); background: var(--tape, #fff); color: var(--ink, #16181d); cursor: pointer; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-care[aria-checked=\"false\"] { color: var(--rinse, #2f5fd0); background: var(--rinse-tape, #e4ebfa); border-color: transparent; } .ds-care.ds-unconfirmed { color: var(--ink-3, #737883); border-style: dashed; border-color: var(--ink-3, #737883); background: transparent; } .ds-care:active { transform: scale(0.94); } .ds-care:focus-visible { outline: 2px solid var(--ink, #16181d); outline-offset: 2px; }"
+      "refersTo": "care-toggle",
+      "description": "Availability switch: hanger in ink when available, washtub in navy when in the wash, dashed when unconfirmed.",
+      "html": "<div class=\"ds-care-row\"><button class=\"ds-care\" role=\"switch\" aria-checked=\"true\" aria-label=\"Navy hoodie available\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7.2V6.6c0-.5.3-.8.7-1.1.6-.4 1.1-.9 1.1-1.7A1.8 1.8 0 0 0 12 2a1.8 1.8 0 0 0-1.8 1.8M12 7.2 3.4 14c-.8.6-.4 1.8.6 1.8h16c1 0 1.4-1.2.6-1.8L12 7.2\"/></svg></button><button class=\"ds-care ds-care-wash\" role=\"switch\" aria-checked=\"false\" aria-label=\"Navy hoodie available\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 9.5l2 8.7c.1.5.6.8 1 .8h12c.4 0 .9-.3 1-.8l2-8.7M3.6 9.6c1.4 1.1 2.8 1.1 4.2 0 1.4-1.1 2.8-1.1 4.2 0 1.4 1.1 2.8 1.1 4.2 0 1.4-1.1 2.8-1.1 4.2 0\"/></svg></button><button class=\"ds-care ds-care-unknown\" role=\"switch\" aria-checked=\"true\" aria-label=\"Navy hoodie available\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7.2V6.6c0-.5.3-.8.7-1.1.6-.4 1.1-.9 1.1-1.7A1.8 1.8 0 0 0 12 2a1.8 1.8 0 0 0-1.8 1.8M12 7.2 3.4 14c-.8.6-.4 1.8.6 1.8h16c1 0 1.4-1.2.6-1.8L12 7.2\"/></svg></button></div>",
+      "css": ".ds-care-row{display:flex;gap:10px;}.ds-care{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--r-control,10px);border:1px solid var(--rule,#e2e2e6);background:var(--surface,#fff);color:var(--ink,#1c1c1e);cursor:pointer;transition:color 150ms ease,border-color 150ms ease,transform 120ms cubic-bezier(0.16,1,0.3,1);}.ds-care:hover{border-color:var(--ink-3,#737378);}.ds-care:active{transform:scale(0.95);}.ds-care:focus-visible{outline:2px solid var(--ink,#1c1c1e);outline-offset:2px;}.ds-care-wash,.ds-care-wash:hover{color:var(--navy,#23406e);border-color:var(--navy,#23406e);}.ds-care-unknown,.ds-care-unknown:hover{color:var(--ink-3,#737378);border:1px dashed var(--ink-3,#737378);}"
     },
     {
       "name": "Segmented Control",
       "kind": "chip",
       "refersTo": "segmented",
-      "description": "Recessed-tape track whose selected option lifts as a label-tape chip.",
-      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Filter\"><button role=\"radio\" aria-checked=\"true\" class=\"on\">All</button><button role=\"radio\" aria-checked=\"false\">Clean</button><button role=\"radio\" aria-checked=\"false\">In the wash</button></div>",
-      "css": ".ds-seg { font-family: var(--font, -apple-system, BlinkMacSystemFont, system-ui, sans-serif); display: flex; background: var(--tape-2, #e9ebef); border-radius: 11px; padding: 3px; gap: 2px; } .ds-seg button { flex: 1; min-height: 38px; border: none; background: transparent; border-radius: 9px; font: inherit; font-size: 0.875rem; font-weight: 600; color: var(--ink-2, #5a5f6b); cursor: pointer; padding: 0 8px; } .ds-seg button.on { background: var(--tape, #fff); color: var(--ink, #16181d); box-shadow: 0 1px 2px rgb(0 0 0 / 10%), 0 1px 1px rgb(0 0 0 / 4%); } .ds-seg button:focus-visible { outline: 2px solid var(--ink, #16181d); outline-offset: 2px; }"
-    },
-    {
-      "name": "Style Tabs",
-      "kind": "nav",
-      "refersTo": "style-tab",
-      "description": "Three bare text tabs over the stage; the selected one is ink with a short ink underline.",
-      "html": "<div class=\"ds-style-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Safe</button><button role=\"tab\" aria-selected=\"false\">Styled</button><button role=\"tab\" aria-selected=\"false\">Wildcard</button></div>",
-      "css": ".ds-style-tabs { font-family: var(--font, -apple-system, BlinkMacSystemFont, system-ui, sans-serif); display: flex; gap: 4px; } .ds-style-tabs button { flex: 1; min-height: 44px; border: none; background: none; border-radius: 10px; font: inherit; font-weight: 600; font-size: 0.95rem; color: var(--ink-3, #737883); cursor: pointer; position: relative; } .ds-style-tabs button[aria-selected=\"true\"] { color: var(--ink, #16181d); } .ds-style-tabs button[aria-selected=\"true\"]::after { content: \"\"; position: absolute; left: 32%; right: 32%; bottom: 5px; height: 2px; border-radius: 1px; background: var(--ink, #16181d); } .ds-style-tabs button:focus-visible { outline: 2px solid var(--ink, #16181d); outline-offset: 2px; }"
+      "description": "iOS-style filter on a fill track with a lifted white thumb.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Show\"><button role=\"radio\" aria-checked=\"true\" class=\"on\">All</button><button role=\"radio\" aria-checked=\"false\">Available</button><button role=\"radio\" aria-checked=\"false\">Not available</button></div>",
+      "css": ".ds-seg{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--fill,#e8e8ec);}.ds-seg button{flex:1;min-height:36px;border:none;border-radius:7px;background:transparent;font:500 0.85rem var(--sans, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);color:var(--ink-2,#48484a);cursor:pointer;padding:0 8px;}.ds-seg button:hover{color:var(--ink,#1c1c1e);}.ds-seg button:focus-visible{outline:2px solid var(--ink,#1c1c1e);outline-offset:1px;}.ds-seg button.on{background:var(--seg-thumb,#fff);color:var(--ink,#1c1c1e);font-weight:600;box-shadow:var(--seg-edge,0 1px 2px rgb(0 0 0 / 12%),0 0 0 0.5px rgb(0 0 0 / 4%));}"
     },
     {
       "name": "Search Field",
       "kind": "input",
-      "refersTo": "search",
-      "description": "Recessed-tape well with a search icon; focus outlines the whole well in rinse.",
-      "html": "<label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3\"/></svg><input type=\"search\" placeholder=\"Search\" aria-label=\"Search\"></label>",
-      "css": ".ds-search { font-family: var(--font, -apple-system, BlinkMacSystemFont, system-ui, sans-serif); display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: var(--tape-2, #e9ebef); color: var(--ink-3, #737883); } .ds-search input { font: inherit; font-size: 16px; color: var(--ink, #16181d); border: none; background: transparent; padding: 10px 0; min-height: 44px; width: 100%; } .ds-search input::placeholder { color: var(--ink-3, #737883); } .ds-search input:focus { outline: none; } .ds-search:focus-within { outline: 2px solid var(--ink, #16181d); outline-offset: 1px; }"
+      "refersTo": "search-field",
+      "description": "Fill well with a leading icon; focus outlines the whole well.",
+      "html": "<label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3\"/></svg><input placeholder=\"Search\" aria-label=\"Search\"></label>",
+      "css": ".ds-search{display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:var(--r-control,10px);background:var(--fill,#e8e8ec);color:var(--ink-3,#737378);}.ds-search input{flex:1;min-height:44px;border:none;background:transparent;font:16px var(--sans, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);color:var(--ink,#1c1c1e);outline:none;}.ds-search input::placeholder{color:var(--ink-3,#737378);}.ds-search:focus-within{outline:2px solid var(--ink,#1c1c1e);outline-offset:1px;}"
     },
     {
-      "name": "Woven Tab Bar",
-      "kind": "nav",
-      "refersTo": "tab-bar",
-      "description": "Woven-black band sewn along the bottom with thread-coloured labels and a dashed stitch seam.",
-      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab on\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3.5 4 6l1.8 4.2L8 9.4V20h8V9.4l2.2.8L20 6l-5-2.5a3 3 0 0 1-6 0z\"/></svg><span>Today</span></a><a class=\"ds-tab\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7.2V6.6c0-.5.3-.8.7-1.1.6-.4 1.1-.9 1.1-1.7A1.8 1.8 0 0 0 12 2a1.8 1.8 0 0 0-1.8 1.8M12 7.2 3.4 14c-.8.6-.4 1.8.6 1.8h16c1 0 1.4-1.2.6-1.8L12 7.2\"/></svg><span>Closet</span></a><a class=\"ds-tab\" href=\"#\"><span class=\"ds-tab-icon\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 9.5l2 8.7c.1.5.6.8 1 .8h12c.4 0 .9-.3 1-.8l2-8.7M3.6 9.6c1.4 1.1 2.8 1.1 4.2 0 1.4-1.1 2.8-1.1 4.2 0 1.4 1.1 2.8 1.1 4.2 0 1.4-1.1 2.8-1.1 4.2 0\"/></svg><span class=\"ds-tab-count\">2</span></span><span>Laundry</span></a></nav>",
-      "css": ".ds-tabs { font-family: var(--font, -apple-system, BlinkMacSystemFont, system-ui, sans-serif); position: relative; display: flex; justify-content: center; padding: 0 12px; background: var(--woven, #141518); } .ds-tabs::before { content: \"\"; position: absolute; left: 10px; right: 10px; top: 5px; border-top: 1px dashed color-mix(in srgb, var(--thread-2, #9d9b95) 70%, transparent); pointer-events: none; } .ds-tab { flex: 1; max-width: 180px; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--thread-2, #9d9b95); text-decoration: none; font-size: 0.72rem; font-weight: 600; } .ds-tab.on { color: var(--thread, #eceae4); } .ds-tab:focus-visible { outline: 2px solid var(--ink, #16181d); outline-offset: 2px; } .ds-tab-icon { position: relative; display: inline-flex; } .ds-tab-count { position: absolute; top: -4px; left: calc(100% + 2px); font-size: 0.68rem; font-weight: 700; color: var(--rinse-on-woven, #a9c0ff); font-variant-numeric: tabular-nums; }"
-    },
-    {
-      "name": "Dressed Figure Stage",
+      "name": "Inset Grouped List",
       "kind": "card",
-      "refersTo": "stage-safe",
-      "description": "Tinted 22px stage holding one complete fit over a hairline body outline, with round care toggles on the side rails.",
-      "html": "<div class=\"ds-stage\"><svg class=\"ds-figure\" viewBox=\"0 0 100 260\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"><circle cx=\"50\" cy=\"20\" r=\"14\"/><path d=\"M50 34v10M22 56c4-8 14-12 28-12s24 4 28 12l4 70M22 56l-4 70M34 120v130M66 120v130\"/></g></svg><div class=\"ds-rail\"><button class=\"ds-rail-care\" role=\"switch\" aria-checked=\"true\" aria-label=\"Navy hoodie available\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7.2V6.6c0-.5.3-.8.7-1.1.6-.4 1.1-.9 1.1-1.7A1.8 1.8 0 0 0 12 2a1.8 1.8 0 0 0-1.8 1.8M12 7.2 3.4 14c-.8.6-.4 1.8.6 1.8h16c1 0 1.4-1.2.6-1.8L12 7.2\"/></svg></button><span>Navy hoodie</span></div></div>",
-      "css": ".ds-stage { font-family: var(--font, -apple-system, BlinkMacSystemFont, system-ui, sans-serif); position: relative; height: 320px; border-radius: 22px; background: var(--stage-safe, #e8ebef); overflow: hidden; } .ds-figure { position: absolute; left: 50%; top: 24px; height: calc(100% - 36px); transform: translateX(-50%); color: var(--figure-line, #c3c8d0); } .ds-rail { position: absolute; left: 12px; top: 70px; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; text-align: center; } .ds-rail span { font-size: 0.75rem; line-height: 1.2; color: var(--ink-2, #5a5f6b); } .ds-rail-care { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--care-bg, #fff); color: var(--ink, #16181d); box-shadow: 0 1px 2px rgb(0 0 0 / 8%); cursor: pointer; transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-rail-care:active { transform: scale(0.94); } .ds-rail-care:focus-visible { outline: 2px solid var(--ink, #16181d); outline-offset: 2px; }"
+      "refersTo": "list-group",
+      "description": "Group title above a white 12px panel; hairline-separated 64px rows.",
+      "html": "<section class=\"ds-group\"><h2 class=\"ds-group-title\">Tops</h2><ul class=\"ds-list\"><li class=\"ds-row\"><span class=\"ds-row-text\"><span>Navy hoodie</span><span class=\"ds-meta\">XX-001</span></span><button class=\"ds-care\" aria-label=\"Navy hoodie available\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7.2V6.6c0-.5.3-.8.7-1.1.6-.4 1.1-.9 1.1-1.7A1.8 1.8 0 0 0 12 2a1.8 1.8 0 0 0-1.8 1.8M12 7.2 3.4 14c-.8.6-.4 1.8.6 1.8h16c1 0 1.4-1.2.6-1.8L12 7.2\"/></svg></button></li><li class=\"ds-row\"><span class=\"ds-row-text\"><span>White tee</span><span class=\"ds-meta\">XX-002</span></span><button class=\"ds-care ds-care-wash\" aria-label=\"White tee available\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 9.5l2 8.7c.1.5.6.8 1 .8h12c.4 0 .9-.3 1-.8l2-8.7M3.6 9.6c1.4 1.1 2.8 1.1 4.2 0 1.4-1.1 2.8-1.1 4.2 0 1.4 1.1 2.8 1.1 4.2 0 1.4-1.1 2.8-1.1 4.2 0\"/></svg></button></li></ul></section>",
+      "css": ".ds-group{display:flex;flex-direction:column;gap:6px;font-family:var(--sans, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);color:var(--ink,#1c1c1e);}.ds-group-title{margin:0 4px;font-size:0.85rem;font-weight:600;color:var(--ink-2,#48484a);}.ds-list{list-style:none;margin:0;padding:0 14px;background:var(--surface,#fff);border-radius:12px;}.ds-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--rule,#e2e2e6);}.ds-row:last-child{border-bottom:none;}.ds-row-text{flex:1;display:flex;flex-direction:column;gap:1px;font-size:0.95rem;}.ds-meta{font-size:0.8rem;color:var(--ink-3,#737378);font-variant-numeric:tabular-nums;}.ds-care{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--rule,#e2e2e6);background:var(--surface,#fff);color:var(--ink,#1c1c1e);cursor:pointer;}.ds-care:hover{border-color:var(--ink-3,#737378);}.ds-care:focus-visible{outline:2px solid var(--ink,#1c1c1e);outline-offset:2px;}.ds-care-wash{color:var(--navy,#23406e);border-color:var(--navy,#23406e);}"
+    },
+    {
+      "name": "Stage with Serif Title",
+      "kind": "custom",
+      "refersTo": "stage",
+      "description": "Italic Newsreader screen title over the white 14px stage that holds the dressed figure.",
+      "html": "<div class=\"ds-screen\"><h1 class=\"ds-h1\">Sunday, Nov 29</h1><div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Safe</button><button role=\"tab\" aria-selected=\"false\">Styled</button><button role=\"tab\" aria-selected=\"false\">Wildcard</button></div><div class=\"ds-stage\"></div></div>",
+      "css": ".ds-screen{background:var(--ground,#f3f3f5);padding:16px;font-family:var(--sans, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);}.ds-h1{margin:0 0 12px;font-family:var(--serif, Newsreader, Georgia, serif);font-style:italic;font-weight:400;font-size:1.8rem;line-height:1.15;letter-spacing:-0.015em;color:var(--ink,#1c1c1e);}.ds-tabs{display:flex;margin-bottom:10px;}.ds-tabs button{position:relative;flex:1;min-height:44px;border:none;background:none;font:500 1.05rem var(--sans, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);color:var(--ink-3,#737378);cursor:pointer;}.ds-tabs button:first-child{text-align:left;padding-left:0;}.ds-tabs button:last-child{text-align:right;padding-right:0;}.ds-tabs button:hover{color:var(--ink-2,#48484a);}.ds-tabs button:focus-visible{outline:2px solid var(--ink,#1c1c1e);outline-offset:2px;}.ds-tabs button[aria-selected=true]{color:var(--ink,#1c1c1e);font-weight:600;}.ds-tabs button[aria-selected=true]::after{content:'';position:absolute;bottom:3px;left:0;width:22px;height:2px;border-radius:1px;background:var(--ink,#1c1c1e);}.ds-stage{height:220px;border-radius:var(--r-panel,14px);background:var(--surface,#fff);}"
     },
     {
       "name": "Toast",
       "kind": "custom",
       "refersTo": "toast",
-      "description": "Woven-black strip above the tab bar with a thread-coloured, underlined Undo action and a dismiss button; error toasts use alert-strong.",
-      "html": "<div class=\"ds-toast\" role=\"status\"><span>Navy hoodie is in the wash.</span><button class=\"ds-toast-action\">Undo</button><button class=\"ds-toast-close\" aria-label=\"Dismiss\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div>",
-      "css": ".ds-toast { font-family: var(--font, -apple-system, BlinkMacSystemFont, system-ui, sans-serif); display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 16px; min-height: 52px; border-radius: 14px; background: var(--woven, #141518); color: var(--thread, #eceae4); font-size: 0.9rem; box-shadow: 0 8px 24px rgb(0 0 0 / 22%); } .ds-toast > span { flex: 1; } .ds-toast-action { border: none; background: transparent; color: var(--thread, #eceae4); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 10px; cursor: pointer; } .ds-toast-close { border: none; background: transparent; color: inherit; opacity: 0.6; width: 44px; height: 44px; cursor: pointer; } .ds-toast button:focus-visible { outline: 2px solid var(--ink, #16181d); outline-offset: 2px; }"
+      "description": "Ink bar with an underlined Undo action; one of only two shadows.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><span>Navy hoodie is in the wash.</span><button class=\"ds-toast-action\">Undo</button></div>",
+      "css": ".ds-toast{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 16px;min-height:52px;border-radius:12px;background:var(--ink,#1c1c1e);color:var(--on-ink,#fff);font:0.9rem var(--sans, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);box-shadow:0 8px 24px rgb(0 0 0 / 18%);}.ds-toast span{flex:1;}.ds-toast-action{border:none;background:transparent;color:inherit;font:700 0.9rem var(--sans, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer;}.ds-toast-action:hover{opacity:0.8;}.ds-toast-action:focus-visible{outline:2px solid var(--on-ink,#fff);outline-offset:2px;}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Fixed bottom bar on a hairline; line icons, active in ink, laundry count as a navy numeral.",
+      "html": "<nav class=\"ds-tabbar\"><a class=\"ds-tab on\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3.5 4 6l1.8 4.2L8 9.4V20h8V9.4l2.2.8L20 6l-5-2.5a3 3 0 0 1-6 0z\"/></svg><span>Today</span></a><a class=\"ds-tab\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7.2V6.6c0-.5.3-.8.7-1.1.6-.4 1.1-.9 1.1-1.7A1.8 1.8 0 0 0 12 2a1.8 1.8 0 0 0-1.8 1.8M12 7.2 3.4 14c-.8.6-.4 1.8.6 1.8h16c1 0 1.4-1.2.6-1.8L12 7.2\"/></svg><span>Closet</span></a><a class=\"ds-tab\" href=\"#\"><span class=\"ds-tab-icon\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 9.5l2 8.7c.1.5.6.8 1 .8h12c.4 0 .9-.3 1-.8l2-8.7M3.6 9.6c1.4 1.1 2.8 1.1 4.2 0 1.4-1.1 2.8-1.1 4.2 0 1.4 1.1 2.8 1.1 4.2 0 1.4-1.1 2.8-1.1 4.2 0\"/></svg><span class=\"ds-count\">2</span></span><span>Laundry</span></a></nav>",
+      "css": ".ds-tabbar{display:flex;justify-content:center;padding:0 12px;background:var(--ground,#f3f3f5);border-top:1px solid var(--rule,#e2e2e6);}.ds-tab{flex:1;max-width:180px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink-3,#737378);text-decoration:none;font:500 0.72rem var(--sans, -apple-system, BlinkMacSystemFont, system-ui, sans-serif);}.ds-tab:hover{color:var(--ink-2,#48484a);}.ds-tab:focus-visible{outline:2px solid var(--ink,#1c1c1e);outline-offset:-2px;}.ds-tab.on{color:var(--ink,#1c1c1e);}.ds-tab-icon{position:relative;display:inline-flex;}.ds-count{position:absolute;top:-5px;left:calc(100% + 2px);font-size:0.72rem;font-weight:600;color:var(--navy,#23406e);font-variant-numeric:tabular-nums;}"
     }
   ],
   "narrative": {
-    "northStar": "The Garment Care Label",
-    "overview": "**Creative North Star: \"The Garment Care Label\"**\n\nWardrobe HQ is built from the materials of the label sewn into a collar: cool white label tape, plain printed ink, a woven black band stitched along one edge, and a tiny vocabulary of care symbols that say everything about how a garment is doing. The app is used one-handed in front of a closet, so the system is quiet and dense in the way a label is dense. It says little, every mark carries meaning, and there is almost no decoration.\n\nThe ground is a cool near-white tape (never cream). Type is the system sans, set like label print, with garment IDs in tabular figures. Black ink is reserved for what you can act on. One blue, rinse blue, means \"in the wash\". Garment state is spoken with two care glyphs, a hanger for on the rack and a washtub for in the wash, and anything unconfirmed falls back to a dashed outline. The woven tab bar sits at the bottom with off-white thread type and a dashed stitch line just inside its top edge.\n\nThe Today screen's dressed figure is the signature: one whole person per stage, each garment drawn where it is worn over a hairline body outline, with the care toggles on side rails beside it. Each style (Safe, Styled, Wildcard) gets its own faint stage tint. Dark mode keeps the same structure, with ink and tape inverted and the woven band going deeper than the ground.",
+    "northStar": "The Fitting Room in a Phone",
+    "overview": "Wardrobe HQ looks like an app that shipped with the phone: a light grey ground, white panels with moderate corners, system sans on everything you can tap, iOS segmented controls and inset grouped lists. Into that quiet native frame goes exactly one borrowed voice, the italic Newsreader serif from the owner's personal site, used for screen and sheet titles only. The result sits deliberately between two rejected extremes the owner named: not \"bubbly\" pills and tinted strips, and not a letterhead restyle with serif on every control.\n\nThe centre of gravity is the Today stage: one white rounded panel holding one dressed figure, garments drawn as flat SVG illustrations over a faint body outline, with availability controls in rails at either side. Everything else on screen is subordinate to that figure. Density is low and deliberate: few boxes, little text, one decision per screen.\n\nColour is almost absent. Ink is the only action colour; a single navy means \"in the wash\" and nothing else. State is always shown in line form (a hanger or a washtub glyph, a dashed outline) so it never depends on hue alone. Dark mode mirrors every role.",
     "keyCharacteristics": [
-      "Cool label-tape ground, plain system-sans label print, tabular IDs.",
-      "Ink black is the only action colour; rinse blue is the only garment-state colour.",
-      "State is carried by care glyphs and line form (solid, dashed), never by hue alone.",
-      "A woven black tab bar with thread-coloured type and a dashed seam.",
-      "Flat surfaces separated by tone and hairline rules; shadow only where something floats.",
-      "Generous 44px touch targets throughout; a single 560px column."
+      "Native phone-app structure: grey ground, white panels, hairline rules, 44px tap targets.",
+      "One serif voice: italic Newsreader 400 for screen titles, sheet titles and empty-stage titles.",
+      "Ink (#1c1c1e) is the only action colour; navy is reserved for \"in the wash\".",
+      "Care glyphs (hanger, washtub) carry availability state as line drawings.",
+      "Flat surfaces; shadow only on the segmented thumb and the toast.",
+      "Mixed corners: 14px panels, 12px groups, 10px controls, 9/7px segmented."
     ],
     "rules": [
       {
-        "name": "The One Ink Rule",
-        "body": "Label ink is the only fill for an actionable control. Nothing else is filled black, and no other hue is used to mean \"press this\".",
+        "name": "The One Action Colour Rule",
+        "body": "Anything you can act on is ink, white-with-a-rule, or plain text. No second accent is ever introduced for buttons, links or selection.",
         "section": "colors"
       },
       {
-        "name": "The Rinse Means Wash Rule",
-        "body": "Rinse blue means \"in the wash\" and nothing else: the washtub care toggle, and the count of garments in the wash on the tab bar (rinse-on-woven). Focus, caret and selection use ink and tape, never rinse.",
+        "name": "The Wash Means Navy Rule",
+        "body": "Navy appears only where something is in the wash (toggle, count, swapped outline). If a navy element does not mean \"in the wash\", it is wrong.",
         "section": "colors"
       },
       {
-        "name": "The Never Cream Rule",
-        "body": "The ground and tapes stay cool and neutral. Warmth appears only in the thread colour of the woven band.",
+        "name": "The Line, Not Hue Rule",
+        "body": "Every state change also changes form: hanger vs. washtub glyph, solid vs. dashed border. Colour reinforces; it never carries state alone.",
         "section": "colors"
       },
       {
-        "name": "The Printed Line Rule",
-        "body": "Garment IDs, counts and dates in meta lines use tabular figures (`font-variant-numeric: tabular-nums`) so they read like a printed label.",
+        "name": "The One Serif Voice Rule",
+        "body": "Newsreader italic is for titles that name a screen, a sheet or an empty stage. It never appears on a button, tab, label, field or list row.",
         "section": "typography"
       },
       {
         "name": "The Sentence Case Rule",
-        "body": "Labels and section titles are sentence case at normal tracking. There is no uppercase, letter-spaced label tier.",
+        "body": "No uppercase tracking labels anywhere; small headings are sentence case in `ink-secondary` or `ink-tertiary`.",
         "section": "typography"
       },
       {
-        "name": "The Tone Before Shadow Rule",
-        "body": "Separate surfaces with tape tone and hairline rules first. A shadow is allowed only when the element floats over other content.",
+        "name": "The Two Shadows Rule",
+        "body": "Only the segmented thumb and the toast cast shadows. Panels, cards, buttons and the stage stay flat.",
         "section": "elevation"
-      },
-      {
-        "name": "The Dashed Means Provisional Rule",
-        "body": "A dashed line means \"not yet confirmed\" or \"changed from the plan\", or it is the tab bar's seam. Don't use dashes as plain decoration.",
-        "section": "shapes"
       }
     ],
     "dos": [
-      "**Do** fill only actionable controls with label ink, and keep one primary button per view.",
-      "**Do** show garment availability with the hanger or washtub glyph inside a 44px care toggle, with rinse blue only for in the wash.",
-      "**Do** drop to dashed line form for anything unconfirmed or changed from the plan.",
-      "**Do** set garment IDs (for example XX-001) and counts in tabular figures at the label-id size.",
-      "**Do** separate surfaces with tape tone and 1px rules before reaching for a shadow.",
-      "**Do** give every tap target at least 44px and keep the layout to the 560px column.",
-      "**Do** draw garment illustrations as SVG whose outlines inherit art-line through `currentColor`, and treat them as decorative wherever the garment's name is shown as text."
+      "Do use ink (`ink`) for the single primary action on a screen and keep everything else white-with-a-hairline or plain text.",
+      "Do reserve navy (`wash-navy`) for \"in the wash\": the washtub toggle, the laundry count, the swapped-piece outline.",
+      "Do set screen, sheet and empty-stage titles in italic Newsreader 400; set everything you tap in the system sans.",
+      "Do use 14px corners for content panels, 12px for inset groups and toasts, 10px for controls, 9/7px for segmented controls.",
+      "Do show state in line form (hanger vs. washtub, solid vs. dashed border) as well as colour.",
+      "Do keep tap targets at 44px minimum and inputs at 16px text.",
+      "Do draw icons as 24-unit line glyphs at 1.4 stroke in `currentColor`, and garment outlines through `art-line`.",
+      "Do give every colour role a dark value; dark mode mirrors every role."
     ],
     "donts": [
-      "**Don't** use a cream or warm ground; label tape stays cool.",
-      "**Don't** use rinse blue as decoration, an accent, a link colour, a focus ring or a selection colour.",
-      "**Don't** signal garment state by hue alone; the glyph and line form carry it.",
-      "**Don't** add uppercase, letter-spaced labels above headings, or badge pills for counts.",
-      "**Don't** wrap a fit in stacked outfit cards or thumbnail grids; a fit is one figure on one stage.",
-      "**Don't** let content scroll inside the stage; a fit always fits.",
-      "**Don't** add hover-only affordances; pressed states and focus rings carry interaction."
+      "Don't use pills, badges, tinted strips or bubbly fully-rounded shapes (the rejected \"too bubbly\" direction).",
+      "Don't put the serif on controls, labels or list rows, or add grid paper and letterhead ornament (the rejected \"went a bit too far\" direction).",
+      "Don't add drop shadows to panels, cards, buttons or the stage; only the segmented thumb and the toast cast shadows.",
+      "Don't introduce a second accent or a red error colour; errors use ink.",
+      "Don't use navy for anything that does not mean \"in the wash\".",
+      "Don't use uppercase tracked labels or eyebrow text above titles.",
+      "Don't hard-code a colour in a component; route it through a role token so dark mode follows."
     ]
   }
 }

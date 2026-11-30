@@ -3,7 +3,7 @@ import { normalizeCategory, type ClientItem, type Conflict } from "@wardrobe/sha
 import { Banner, ItemArt, Segmented } from "../components.tsx";
 import { isAvailable, plural, shortName } from "../format.ts";
 import { navigate } from "../router.ts";
-import { makeOp, refresh, runOp, useApp, withAvailability } from "../store.ts";
+import { makeOp, markEverythingAvailable, refresh, runOp, useApp, withAvailability } from "../store.ts";
 
 type Choice = "yes" | "no";
 
@@ -55,6 +55,15 @@ export function Reconcile() {
 
   return (
     <div className="stack">
+      <button
+        className="btn block"
+        onClick={() => {
+          setChanges({});
+          void markEverythingAvailable(data!.items).then((r) => r.ok && navigate("/today"));
+        }}
+      >
+        Everything's available
+      </button>
       <Segmented
         label="Show"
         value={show}

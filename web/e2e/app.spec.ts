@@ -145,3 +145,26 @@ test("manifest, icons and assets resolve under the /wardrobe-hq/ base path", asy
   expect(manifest.scope).toBe("./");
   for (const icon of manifest.icons) expect((await request.get(new URL(icon.src, manifestUrl).toString())).status()).toBe(200);
 });
+
+test("one tap marks everything available from first run, with undo", async ({ page }) => {
+  await page.goto("#/today");
+  await page.getByRole("button", { name: "Everything's available" }).click();
+  await expect(page.getByText(/Marked \d+ items available/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Wore this" })).toHaveCount(3);
+  await page.locator(".toast", { hasText: "available" }).getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("heading", { name: "Mark what's available" })).toBeVisible();
+});
+
+test("washed everything brings every dirty item back in one tap", async ({ page }) => {
+  await confirmAllAvailable(page);
+  for (const id of ["FX-T01", "FX-T02"]) {
+    await page.goto(`#/closet/${id}`);
+    await page.getByRole("switch").first().click();
+    await expect(page.getByRole("switch").first()).toHaveAttribute("aria-checked", "false");
+  }
+  await page.goto("#/laundry");
+  await expect(page.locator(".row-title", { hasText: "White test tee" })).toBeVisible();
+  await page.getByRole("button", { name: "Washed everything" }).click();
+  await expect(page.getByText(/back on the rack/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nothing in the wash" })).toBeVisible();
+});

@@ -3,7 +3,7 @@ import { needsWash, type ClientItem, type Conflict } from "@wardrobe/shared";
 import { Banner, Icon, ItemArt } from "../components.tsx";
 import { formatLocalDate, plural, shortName } from "../format.ts";
 import { navigate } from "../router.ts";
-import { makeOp, refresh, runOp, setItemAvailable, useApp, withAvailability } from "../store.ts";
+import { makeOp, refresh, runOp, setItemAvailable, useApp, washEverything, withAvailability } from "../store.ts";
 
 function inWash(i: ClientItem) {
   return i.state.active && needsWash({ ...i.state, itemId: i.id });
@@ -45,9 +45,14 @@ export function Laundry() {
               </li>
             ))}
           </ul>
-          <button className="btn primary block" onClick={() => navigate("/laundry/wash")}>
-            Out of the wash…
-          </button>
+          <div className="fit-actions">
+            <button className="btn primary" onClick={() => void washEverything(dirty)}>
+              Washed everything
+            </button>
+            <button className="btn" onClick={() => navigate("/laundry/wash")}>
+              Only some…
+            </button>
+          </div>
         </section>
       )}
 

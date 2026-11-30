@@ -118,7 +118,7 @@ export function ItemDetail({ id }: { id: string }) {
     <div className="stack">
       <div className="detail-head">
         <ItemArt item={item} size={148} labelled />
-        <h1 style={{ fontSize: "1.3rem" }}>{item.description || item.id}</h1>
+        <h1>{item.description || item.id}</h1>
         <p className="label-id">
           {item.id} · {normalizeCategory(item.category)}
           {!s.active ? ` · ${item.status || "no status"}` : ""}

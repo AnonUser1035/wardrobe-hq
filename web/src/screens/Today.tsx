@@ -20,7 +20,7 @@ import { inferArt } from "../art/index.ts";
 import { CareToggle, Icon, ItemArt, Segmented, Sheet } from "../components.tsx";
 import { formatInstant, formatLocalDate, pieceLabel, plural, shortName } from "../format.ts";
 import { navigate } from "../router.ts";
-import { makeOp, refresh, runOp, setItemAvailable, skipOutfit, unskipBucket, useApp, withAvailability } from "../store.ts";
+import { makeOp, markEverythingAvailable, refresh, runOp, setItemAvailable, skipOutfit, unskipBucket, useApp, withAvailability } from "../store.ts";
 
 export function Today() {
   const { data, skipped, loading } = useApp();
@@ -82,9 +82,14 @@ export function Today() {
       <div className="stage-empty">
         <Icon name="hanger" size={40} className="glyph" />
         <h2>Mark what's available</h2>
-        <button className="btn primary" onClick={() => navigate("/reconcile")}>
-          Go through the closet
-        </button>
+        <div className="row-actions" style={{ justifyContent: "center" }}>
+          <button className="btn primary" onClick={() => void markEverythingAvailable(d.items)}>
+            Everything's available
+          </button>
+          <button className="btn" onClick={() => navigate("/reconcile")}>
+            Go through the closet
+          </button>
+        </div>
       </div>
     );
   }
@@ -281,8 +286,8 @@ function WornBelt({ item }: { item: ClientItem | undefined }) {
   return (
     <svg className="art worn-belt" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden>
       <rect x="0.5" y="2" width="99" height="10" rx="1.5" fill={spec.primary} stroke="currentColor" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-      <rect x="43" y="0.5" width="14" height="13" rx="2" fill="none" stroke="#c4c7cd" strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
-      <line x1="50" y1="3" x2="50" y2="11" stroke="#c4c7cd" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+      <rect x="43" y="0.5" width="14" height="13" rx="2" fill="none" style={{ stroke: "var(--figure-line)" }} strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
+      <line x1="50" y1="3" x2="50" y2="11" style={{ stroke: "var(--figure-line)" }} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

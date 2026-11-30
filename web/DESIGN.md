@@ -244,7 +244,7 @@ A neutral greyscale with a single functional navy; colour in the UI chrome is a 
 - **Headline** (Newsreader italic 400, 1.5rem): sheet titles ("Wore this") and, at 1.45rem, empty-stage titles ("Nothing in the wash").
 - **Title** (system sans 600, 1.15rem, 1.25, -0.01em): plain `h2` section headings outside sheets and empty stages.
 - **Body** (system sans 400, 17px, 1.4): default text; list-row titles at 0.95rem; small copy at 0.875rem.
-- **Label** (system sans 500, 0.85rem): field labels, segmented options, group and settings-section titles (600).
+- **Label** (system sans 500, 0.85rem): field labels, segmented options, group titles above inset panels, including Settings sections (600).
 - **Meta** (system sans 400, 0.8rem, tabular numerals): IDs such as "XX-001", counts, row metadata, the saving indicator.
 - **Tab label** (system sans 500, 0.72rem): tab-bar captions; style tabs (Safe / Styled / Wildcard) are larger at 1.05rem, 600 when selected.
 
@@ -308,7 +308,7 @@ The availability switch: a 44px rounded square holding a 22px care glyph.
 - Used in the Today rails (above a two-word label) and at the right of Closet rows.
 
 ### Segmented Control
-iOS-style: a `fill` track (9px, 2px padding, 2px gap) with 36px options in `ink-secondary` 500 at 0.85rem. The selected option sits on a `seg-thumb` pill-free tile (7px corners) in ink 600 with the thumb shadow.
+iOS-style: a `fill` track (9px, 2px padding, 2px gap) with 36px options in `ink-secondary` 500 at 0.85rem. The selected option sits on a `seg-thumb` tile (7px corners) in ink 600 with the thumb shadow.
 
 ### Style Tabs
 Text tabs for Safe / Styled / Wildcard: 1.05rem, `ink-tertiary` 500 at rest, ink 600 when selected, marked by a 22×2px ink underline. Outer tabs align to the column edges.
@@ -321,7 +321,7 @@ Text tabs for Safe / Styled / Wildcard: 1.05rem, `ink-tertiary` 500 at rest, ink
 - **Checkbox:** 22px, ink accent.
 
 ### Lists (Inset Grouped)
-White `surface` panels, 12px corners, 14px side padding, rows separated by `rule` hairlines (the last row has none). Rows are 64px with a 12px gap: garment art at left, title (0.95rem, two-line clamp) and meta, control at right. Group titles sit outside the panel at 0.85rem 600 `ink-secondary`. Fact panels use the same shell with a two-column `dt`/`dd` grid.
+White `surface` panels, 12px corners, 14px side padding, rows separated by `rule` hairlines (the last row has none). Rows are 64px with a 12px gap: garment art at left, title (0.95rem, two-line clamp) and meta, control at right. Group titles sit outside and above the panel (6px gap, 4px inset) at 0.85rem 600 `ink-secondary`; titles never sit inside the panel. Fact panels use the same shell with a two-column `dt`/`dd` grid. Settings follows the same pattern: each section is a group title above a 12px white panel padded 12px 14px, and disclosure rows inside it are body weight (1rem, 400) separated by `rule` hairlines.
 
 ### Stage (signature)
 A `surface` panel, 14px corners, `clamp(380px, 58dvh, 600px)` tall, holding the dressed figure over a `figure-line` mannequin. Pieces are tappable (scale 0.98 on press). The stage settles in on change (opacity 0.4 and scale 0.99 to rest, 240ms). The empty stage uses the same shell, centred, with a 40px `ink-tertiary` glyph and a serif headline.

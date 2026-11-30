@@ -276,3 +276,29 @@ export function setItemAvailable(item: ClientItem, available: boolean, ctx: { la
     },
   );
 }
+
+/** One tap: every active item that isn't available becomes available (explicit, with Undo). */
+export function markEverythingAvailable(items: ClientItem[]) {
+  const targets = items.filter((i) => i.state.active && i.state.availability !== "available" && i.state.availability !== "reusable");
+  if (targets.length === 0) {
+    toast({ kind: "info", text: "Everything is already available." });
+    return Promise.resolve({ ok: true } as RunResult);
+  }
+  const list = targets.map((i) => ({ itemId: i.id, availability: "available" as const }));
+  return runOp(makeOp({ type: "set_availability", reason: "reconciliation", items: list }), {
+    label: `Marked ${targets.length} ${targets.length === 1 ? "item" : "items"} available`,
+    undoable: true,
+    optimistic: (d) => withAvailability(d, list),
+  });
+}
+
+/** One tap: everything currently in the wash comes back clean (stale-checked per item, with Undo). */
+export function washEverything(items: ClientItem[]) {
+  const dirty = items.filter((i) => i.state.active && (i.state.availability === "dirty" || i.state.dirtyUnits > 0) && i.state.lastAvailabilityEventId);
+  if (dirty.length === 0) return Promise.resolve({ ok: true } as RunResult);
+  return runOp(makeOp({ type: "wash", items: dirty.map((i) => ({ itemId: i.id, expectedEventId: i.state.lastAvailabilityEventId! })) }), {
+    label: `All ${dirty.length} ${dirty.length === 1 ? "item" : "items"} back on the rack`,
+    undoable: true,
+    optimistic: (d) => withAvailability(d, dirty.map((i) => ({ itemId: i.id, availability: "available" as const }))),
+  });
+}
