@@ -15,6 +15,8 @@ export interface Env {
   SPREADSHEET_ID?: string;
   /** Secret: the service account JSON key. */
   GOOGLE_SERVICE_ACCOUNT_JSON?: string;
+  /** Secret: random string (32+ characters) that signs the 90-day sign-in passes. Unset: Google tokens only. */
+  SESSION_SECRET?: string;
 }
 
 const VERSION = "0.1.0";
@@ -29,6 +31,7 @@ export default {
         allowedOrigins: (env.ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
         allowTestSources: env.ALLOW_TEST_BATCHES === "true",
         version: VERSION,
+        sessionSecret: env.SESSION_SECRET?.trim() || null,
       },
       verify: (token) => verifyGoogleIdToken(token, { audience: env.GOOGLE_CLIENT_ID, keys: googleKeySet() }),
       sheets,

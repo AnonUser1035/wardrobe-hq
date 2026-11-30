@@ -11,6 +11,7 @@ const AUD = "test-client.apps.googleusercontent.com";
 const OWNER = "100000000000000000001";
 const ORIGIN = "https://pages.example.test";
 const TODAY = "2026-11-29";
+const SECRET = "test-session-secret-0123456789abcdef";
 
 let keys: JWTVerifyGetKey;
 let privateKey: CryptoKey;
@@ -45,13 +46,13 @@ function sheetFromFixture(withAppTabs = true) {
   return new MemorySheets(tabs);
 }
 
-function setup(opts: { ownerSub?: string | null; sheets?: MemorySheets | null; withAppTabs?: boolean } = {}) {
+function setup(opts: { ownerSub?: string | null; sheets?: MemorySheets | null; withAppTabs?: boolean; sessionSecret?: string | null } = {}) {
   resetSheetCache();
   const sheets = opts.sheets === undefined ? sheetFromFixture(opts.withAppTabs ?? true) : opts.sheets;
   const logs: string[] = [];
   let clock = new Date(`${TODAY}T13:00:00Z`).getTime();
   const app = createApp({
-    config: { ownerSub: opts.ownerSub === undefined ? OWNER : opts.ownerSub, allowedOrigins: [ORIGIN, "http://localhost:5173"], allowTestSources: true, version: "test" },
+    config: { ownerSub: opts.ownerSub === undefined ? OWNER : opts.ownerSub, allowedOrigins: [ORIGIN, "http://localhost:5173"], allowTestSources: true, version: "test", sessionSecret: opts.sessionSecret === undefined ? SECRET : opts.sessionSecret },
     verify: (t) => verifyGoogleIdToken(t, { audience: AUD, keys }),
     sheets,
     now: () => new Date((clock += 1000)),
@@ -111,6 +112,86 @@ describe("auth", () => {
     const r = await call("GET", "/api/state");
     expect(r.status).toBe(503);
     expect(r.body.error).toBe("sheet_not_configured");
+  });
+});
+
+describe("staying signed in", () => {
+  const getPass = async (call: ReturnType<typeof setup>["call"], auth?: string) => {
+    const r = await call("POST", "/api/session", {}, auth);
+    expect(r.status).toBe(200);
+    return r.body as { token: string; expiresAtUtc: string };
+  };
+
+  it("swaps the owner's Google sign-in for a 90-day pass that reads and writes", async () => {
+    const { call } = setup();
+    const pass = await getPass(call);
+    expect(Date.parse(pass.expiresAtUtc) - Date.parse(`${TODAY}T13:00:00Z`)).toBeGreaterThan(89 * 86_400_000);
+    expect((await call("GET", `/api/state?localDate=${TODAY}`, undefined, pass.token)).status).toBe(200);
+    const w = await call("POST", "/api/ops", { type: "set_availability", reason: "closet", ...base(), items: [{ itemId: "FX-T01", availability: "dirty" }] }, pass.token);
+    expect(w.status).toBe(200);
+    // A pass can renew itself while it is still valid.
+    const renewed = await getPass(call, pass.token);
+    expect(renewed.token).not.toBe(pass.token);
+    expect(Date.parse(renewed.expiresAtUtc)).toBeGreaterThan(Date.parse(pass.expiresAtUtc));
+  });
+
+  it("never issues a pass to another Google account, and refuses forged, foreign or expired passes", async () => {
+    const { call } = setup();
+    expect((await call("POST", "/api/session", {}, await token({ sub: "999" }))).status).toBe(403);
+    const pass = await getPass(call);
+    const [h, p, sig] = pass.token.split(".");
+    const forged = [h, Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(p!, "base64url").toString()), sub: "999" })).toString("base64url"), sig].join(".");
+    const { issueSession } = await import("../src/session.ts");
+    const foreign = (await issueSession({ sub: OWNER, email: null }, "some-other-secret-0123456789abcdef", new Date(`${TODAY}T13:00:00Z`))).token;
+    const expired = (await issueSession({ sub: OWNER, email: null }, SECRET, new Date(Date.parse(`${TODAY}T13:00:00Z`) - 91 * 86_400_000))).token;
+    for (const t of [forged, foreign]) expect((await call("GET", `/api/state?localDate=${TODAY}`, undefined, t)).status).toBe(401);
+    const old = await call("GET", `/api/state?localDate=${TODAY}`, undefined, expired);
+    expect(old.status).toBe(401);
+    expect(old.body.details).toEqual(["expired"]);
+  });
+
+  it("sign out everywhere cancels every pass issued before it, and is recorded", async () => {
+    const { call, sheets } = setup();
+    const a = await getPass(call);
+    const b = await getPass(call);
+    const r = await call("POST", "/api/session/revoke", {}, a.token);
+    expect(r.status).toBe(200);
+    for (const t of [a.token, b.token]) {
+      const res = await call("GET", `/api/state?localDate=${TODAY}`, undefined, t);
+      expect(res.status).toBe(401);
+      expect(res.body.details).toEqual(["revoked"]);
+      expect((await call("POST", "/api/session", {}, t)).status).toBe(401);
+    }
+    // Signing in with Google again gives a pass that works.
+    const fresh = await getPass(call);
+    expect((await call("GET", `/api/state?localDate=${TODAY}`, undefined, fresh.token)).status).toBe(200);
+    const settings = sheets!.tabs.get("Settings")!;
+    expect(settings.some((row) => row[0] === "auth.sessions_valid_after")).toBe(true);
+    const activity = sheets!.tabs.get("Activity")!;
+    expect(activity.some((row) => row[ACTIVITY_COLUMNS.indexOf("event_type")] === "setting_changed" && String(row[ACTIVITY_COLUMNS.indexOf("payload")]).includes("auth.sessions_valid_after"))).toBe(true);
+  });
+
+  it("another Worker instance picks up a sign-out written to the sheet", async () => {
+    const { call, sheets } = setup();
+    const pass = await getPass(call);
+    sheets!.tabs.get("Settings")!.push(["auth.sessions_valid_after", JSON.stringify("2026-12-31T00:00:00Z"), "2026-12-31T00:00:00Z", "app", "", "1"]);
+    resetSheetCache();
+    expect((await call("GET", `/api/state?localDate=${TODAY}`, undefined, pass.token)).status).toBe(401);
+  });
+
+  it("the phone can't set the sign-out time itself", async () => {
+    const { call } = setup();
+    const r = await call("POST", "/api/ops", { type: "set_setting", ...base(), key: "auth.sessions_valid_after", value: "2030-01-01T00:00:00Z", expectedUpdatedAt: null });
+    expect(r.status).toBe(400);
+  });
+
+  it("without a configured secret, passes are off and Google sign-in still works", async () => {
+    const { call } = setup({ sessionSecret: null });
+    expect((await call("POST", "/api/session", {})).status).toBe(503);
+    expect((await call("GET", `/api/state?localDate=${TODAY}`)).status).toBe(200);
+    const { issueSession } = await import("../src/session.ts");
+    const pass = (await issueSession({ sub: OWNER, email: null }, SECRET, new Date(`${TODAY}T13:00:00Z`))).token;
+    expect((await call("GET", `/api/state?localDate=${TODAY}`, undefined, pass)).status).toBe(401);
   });
 });
 

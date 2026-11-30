@@ -267,6 +267,8 @@ export const SETTING_KEYS = {
   afterWearByCategory: "wear.after_wear_by_category",
   recentComboDays: "today.recent_combo_days",
   bucketDefinitions: "style.bucket_definitions",
+  /** Set by "Sign out everywhere": the Worker's sign-in passes issued before this stop working. */
+  sessionsValidAfter: "auth.sessions_valid_after",
 } as const;
 
 /** Category labels as used in the sheet's Inventory tab. Generic, not personal. */

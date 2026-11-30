@@ -153,6 +153,8 @@ export const WritableSettingValues = {
   [SETTING_KEYS.afterWearByCategory]: z.record(z.string().max(80), z.enum(AFTER_WEAR)),
   [SETTING_KEYS.recentComboDays]: z.number().int().min(0).max(90),
   [SETTING_KEYS.bucketDefinitions]: z.object({ Safe: ShortText, Styled: ShortText, Wildcard: ShortText }),
+  /** Written by the Worker itself (POST /api/session/revoke), never by the phone. */
+  [SETTING_KEYS.sessionsValidAfter]: IsoUtc,
 } as const;
 export const WRITABLE_SETTING_KEYS = Object.keys(WritableSettingValues) as (keyof typeof WritableSettingValues)[];
 

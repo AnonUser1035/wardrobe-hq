@@ -5,26 +5,34 @@ import {
   INSIGHT_COLUMNS,
   OperationRequest,
   SCHEMA_VERSION,
+  SETTING_KEYS,
   TABS,
   buildStateResponse,
   isLocalDate,
   parseSnapshot,
   planOperation,
+  toMillis,
   validateBatches,
   type ApiErrorBody,
   type OperationResponse,
   type SheetSnapshot,
 } from "@wardrobe/shared";
 import { AuthError, type VerifiedIdentity } from "./google-auth.ts";
+import { MIN_SECRET_LENGTH, isSessionToken, issueSession, verifySession } from "./session.ts";
 import { SheetsError, type SheetsClient } from "./sheets.ts";
-import { Store } from "./store.ts";
+import { Store, noteSessionsRevoked } from "./store.ts";
 
 export interface AppConfig {
   ownerSub: string | null;
   allowedOrigins: string[];
   allowTestSources: boolean;
   version: string;
+  /** Signs the Worker's own 90-day sign-in passes. null: passes are off; Google tokens only. */
+  sessionSecret: string | null;
 }
+
+/** Who is calling, and whether they used a Google token or the Worker's pass. */
+type Caller = VerifiedIdentity & { via: "google" | "session"; issuedAt: number | null };
 
 export interface AppDeps {
   config: AppConfig;
@@ -56,6 +64,7 @@ export function redact(text: string): string {
 
 export function createApp(deps: AppDeps) {
   const { config } = deps;
+  const sessionSecret = config.sessionSecret && config.sessionSecret.length >= MIN_SECRET_LENGTH ? config.sessionSecret : null;
 
   function corsHeaders(origin: string | null): Record<string, string> | null {
     if (!origin) return {};
@@ -89,11 +98,17 @@ export function createApp(deps: AppDeps) {
     }
   }
 
-  async function authenticate(req: Request): Promise<VerifiedIdentity> {
+  async function authenticate(req: Request): Promise<Caller> {
     const header = req.headers.get("authorization") ?? "";
     const m = /^Bearer\s+(\S+)$/i.exec(header);
+    const raw = m?.[1] ?? "";
     try {
-      return await deps.verify(m?.[1] ?? "");
+      if (isSessionToken(raw)) {
+        if (!sessionSecret) throw new AuthError("invalid");
+        const s = await verifySession(raw, sessionSecret, deps.now());
+        return { sub: s.sub, email: s.email, via: "session", issuedAt: s.issuedAt };
+      }
+      return { ...(await deps.verify(raw)), via: "google", issuedAt: null };
     } catch (e) {
       const reason = e instanceof AuthError ? e.reason : "invalid";
       throw new HttpError(401, {
@@ -155,7 +170,14 @@ export function createApp(deps: AppDeps) {
       throw new HttpError(400, { error: "invalid_request", message: "The request was not understood.", details: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) });
     }
     const op = parsed.data;
+    if (op.type === "set_setting" && op.key === SETTING_KEYS.sessionsValidAfter) {
+      throw new HttpError(400, { error: "invalid_operation", message: "Use Sign out everywhere for that." });
+    }
     const localDate = isLocalDate(url.searchParams.get("localDate") ?? "") ? url.searchParams.get("localDate")! : op.localDate;
+    return applyOperation(op, localDate, store);
+  }
+
+  async function applyOperation(op: OperationRequest, localDate: string, store: Store): Promise<OperationResponse> {
     const { model, derived } = await guarded(() => store.load());
     if (!model.tabs.activity.present || model.tabs.activity.missingHeaders.length) {
       throw new HttpError(409, { error: "setup_required", message: "The spreadsheet needs setup before changes can be saved (Settings → Sheet setup)." });
@@ -192,6 +214,26 @@ export function createApp(deps: AppDeps) {
       currentSnapshot: current ? "updated" : "stale",
       state: buildStateResponse(after.model, after.derived, { now: deps.now(), localDate, allowTestSources: config.allowTestSources }),
     };
+  }
+
+  /** Sign out everywhere: passes issued before now stop working (recorded in Settings and Activity). */
+  async function handleRevokeSessions(store: Store) {
+    const { model } = await guarded(() => store.load());
+    const nowUtc = deps.now().toISOString();
+    const key = SETTING_KEYS.sessionsValidAfter;
+    const op = OperationRequest.parse({
+      type: "set_setting",
+      operationId: crypto.randomUUID(),
+      occurredAtUtc: nowUtc,
+      localDate: nowUtc.slice(0, 10),
+      timezone: "UTC",
+      key,
+      value: nowUtc,
+      expectedUpdatedAt: model.settings.rows[key]?.updatedAtUtc ?? null,
+    });
+    await applyOperation(op, nowUtc.slice(0, 10), store);
+    noteSessionsRevoked(nowUtc, deps.now().getTime());
+    return { ok: true, validAfterUtc: nowUtc };
   }
 
   async function handleImport(req: Request, url: URL, store: Store) {
@@ -297,8 +339,21 @@ export function createApp(deps: AppDeps) {
         throw new HttpError(503, { error: "sheet_not_configured", message: "The spreadsheet connection is not configured yet." });
       }
       const store = new Store(deps.sheets, deps.now);
+      if (identity.via === "session") {
+        const validAfter = await guarded(() => store.sessionsValidAfter());
+        if (validAfter && identity.issuedAt !== null && identity.issuedAt < Math.floor(toMillis(validAfter) / 1000)) {
+          throw new HttpError(401, { error: "unauthenticated", message: "You were signed out everywhere. Sign in again.", details: ["revoked"] });
+        }
+      }
       const route = `${req.method} ${url.pathname}`;
       switch (route) {
+        case "POST /api/session": {
+          // Exchange a Google ID token for a pass, or renew a pass that is still valid.
+          if (!sessionSecret) throw new HttpError(503, { error: "sessions_not_configured", message: "Staying signed in is not set up on the server." });
+          return json(200, await issueSession({ sub: identity.sub, email: identity.email }, sessionSecret, deps.now()), cors);
+        }
+        case "POST /api/session/revoke":
+          return json(200, await handleRevokeSessions(store), cors);
         case "GET /api/state":
           return json(200, await handleState(url, store), cors);
         case "POST /api/ops":

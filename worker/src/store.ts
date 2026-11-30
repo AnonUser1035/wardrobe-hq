@@ -8,8 +8,12 @@ import {
   ITEM_EXTRAS_COLUMNS,
   SCHEMA_VERSION,
   SETTINGS_COLUMNS,
+  SETTING_KEYS,
   TABS,
   a1Tab,
+  cellString,
+  isIsoUtc,
+  parseJson,
   buildCurrentRows,
   columnLetter,
   deriveStates,
@@ -37,6 +41,13 @@ const READ_RANGES: Record<TabKey, string> = {
 };
 
 let sheetCache: { at: number; sheets: SheetInfo[] } | null = null;
+/** "Sign out everywhere" cutoff, read at most once a minute per Worker instance. */
+let revokedCache: { at: number; value: string | null } | null = null;
+
+/** Called after this instance writes a new cutoff, so it applies at once here. */
+export function noteSessionsRevoked(valueUtc: string, at: number) {
+  revokedCache = { at, value: valueUtc };
+}
 
 export class Store {
   constructor(
@@ -50,6 +61,21 @@ export class Store {
     const sheets = await this.sheets.listSheets();
     sheetCache = { at: t, sheets };
     return sheets;
+  }
+
+  /** auth.sessions_valid_after from the Settings tab (first row wins), or null. */
+  async sessionsValidAfter(): Promise<string | null> {
+    const t = this.now().getTime();
+    if (revokedCache && t - revokedCache.at < 60_000) return revokedCache.value;
+    let value: string | null = null;
+    if ((await this.listSheets()).some((s) => s.title === TABS.settings)) {
+      const [rows = []] = await this.sheets.batchGet([`${a1Tab(TABS.settings)}!A2:B`]);
+      const row = rows.find((r) => cellString(r?.[0]) === SETTING_KEYS.sessionsValidAfter);
+      const parsed = row ? parseJson(cellString(row[1])) : null;
+      if (parsed?.ok && typeof parsed.value === "string" && isIsoUtc(parsed.value)) value = parsed.value;
+    }
+    revokedCache = { at: t, value };
+    return value;
   }
 
   /** Read every tab the app uses in one batched request. */
@@ -225,4 +251,5 @@ interface DataValidation {
 
 export function resetSheetCache() {
   sheetCache = null;
+  revokedCache = null;
 }

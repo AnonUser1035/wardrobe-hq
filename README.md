@@ -67,11 +67,18 @@ only).
   `npm run check:public` scan tracked files and `web/dist` for keys, tokens,
   emails, mock configuration and (locally) every term in `private/denylist.txt`.
 - **Sign-in:**
-  - The app uses Google Identity Services.
-  - The ID token is kept in memory and sessionStorage only, and sent in the
-    `Authorization` header (no cookies).
-  - The Worker verifies signature, issuer, audience, expiry, and the owner's
-    stable `sub`. Until `OWNER_GOOGLE_SUB` is set, it fails closed.
+  - The app uses Google Identity Services once. The Worker verifies the Google ID
+    token (signature, issuer, audience, expiry, and the owner's stable `sub`; until
+    `OWNER_GOOGLE_SUB` is set, it fails closed).
+  - It then issues the owner its own pass, signed with `SESSION_SECRET`: 90 days,
+    renewed once a day while the app is used. The phone keeps it in localStorage so
+    the home-screen app stays signed in, and sends it in the `Authorization` header
+    (no cookies).
+  - **Sign out everywhere** (Settings) records `auth.sessions_valid_after` in the
+    sheet; every pass issued before then stops working within a minute.
+    Rotating `SESSION_SECRET` does the same from the server side.
+  - Without `SESSION_SECRET`, the app falls back to the hour-long Google token, kept
+    in memory and sessionStorage only.
 - The Worker reaches the sheet with a service account whose key lives only in
   Cloudflare secrets. Sheet writes use `RAW` input, so text starting with `=` is
   never executed as a formula.

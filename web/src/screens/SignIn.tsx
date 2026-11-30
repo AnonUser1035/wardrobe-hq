@@ -23,7 +23,7 @@ export function SignIn() {
         {!GOOGLE_CLIENT_ID && <Banner kind="error">This build has no Google client ID configured.</Banner>}
         {error && <Banner kind="error">{error}</Banner>}
         <div ref={ref} className="gis-button" />
-        <p className="muted small">Only the wardrobe owner's Google account is allowed. Signing in shares nothing with this page beyond a short-lived token.</p>
+        <p className="muted small">Only the wardrobe owner's Google account is allowed. You stay signed in on this device.</p>
       </div>
     </main>
   );

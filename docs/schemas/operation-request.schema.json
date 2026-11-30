@@ -603,7 +603,8 @@
             "inventory.category_slots",
             "wear.after_wear_by_category",
             "today.recent_combo_days",
-            "style.bucket_definitions"
+            "style.bucket_definitions",
+            "auth.sessions_valid_after"
           ]
         },
         "value": {},

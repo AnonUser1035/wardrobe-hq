@@ -174,6 +174,7 @@ Only items that need an override have a row.
 | `wear.after_wear_by_category` | `{"Jeans":"reusable","Footwear":"unchanged", …}` | you | Default result of "Wore this". |
 | `today.recent_combo_days` | `7` | you | How long "Recently wore this" pushes a combination down. |
 | `style.bucket_definitions` | `{"Safe":"…","Styled":"…","Wildcard":"…"}` | you / ChatGPT | **Optional, unset for now.** The definitions stay where they currently live in the ChatGPT project. If set later, the app shows them and the run reads them. |
+| `auth.sessions_valid_after` | `"2026-12-01T15:00:00.000Z"` | the Worker, on **Sign out everywhere** | Stay-signed-in passes issued before this time stop working. |
 | `chatgpt.*` | anything | ChatGPT | Reserved for ChatGPT; the app ignores these keys. |
 
 Style rules stay in the existing Style Profile tab. Settings does not copy them.

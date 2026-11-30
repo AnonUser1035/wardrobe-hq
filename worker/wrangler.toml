@@ -17,3 +17,4 @@ ALLOW_TEST_BATCHES = "false"
 #   SPREADSHEET_ID
 #   GOOGLE_SERVICE_ACCOUNT_JSON
 #   ALLOWED_ORIGINS   e.g. "https://<pages-host>,http://localhost:5173" (kept out of the repo)
+#   SESSION_SECRET    random, 32+ characters; signs the 90-day sign-in passes (unset: Google tokens only)

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { Availability, ClientItem, Conflict, OperationRequest, StateResponse } from "@wardrobe/shared";
 import { ApiError, api } from "./api.ts";
-import { getToken, onTokenChange, setToken } from "./auth.ts";
+import { getToken, onTokenChange, renewPassIfStale, setToken } from "./auth.ts";
 import { deviceLocalDate, deviceTimezone } from "./format.ts";
 
 export interface Toast {
@@ -104,7 +104,14 @@ function handleAuthError(e: ApiError, retry?: () => void): boolean {
   if (e.status !== 401) return false;
   retryAfterSignIn = retry ?? null;
   setToken(null);
-  set({ authMessage: e.body?.details?.includes("expired") ? "Your sign-in expired. Sign in again to continue." : "Please sign in again." });
+  const details = e.body?.details ?? [];
+  set({
+    authMessage: details.includes("revoked")
+      ? "You were signed out everywhere. Sign in again to continue."
+      : details.includes("expired")
+        ? "Your sign-in expired. Sign in again to continue."
+        : "Please sign in again.",
+  });
   return true;
 }
 
@@ -149,6 +156,7 @@ export async function refresh(): Promise<void> {
     if (seq !== loadSeq) return;
     acceptServerState(data);
     set({ data: recompute(), loadedAt: Date.now(), loading: false, loadError: null });
+    void renewPassIfStale();
   } catch (e) {
     if (seq !== loadSeq) return;
     const err = e instanceof ApiError ? e : new ApiError(0, null, true);

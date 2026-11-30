@@ -54,6 +54,7 @@ cd worker
 # Put the client ID in wrangler.toml [vars] GOOGLE_CLIENT_ID, then:
 npx wrangler secret put SPREADSHEET_ID          # from the sheet URL
 npx wrangler secret put ALLOWED_ORIGINS         # https://<pages-host>,http://localhost:5173
+openssl rand -base64 48 | npx wrangler secret put SESSION_SECRET   # keeps the phone signed in (90-day passes)
 npx wrangler deploy
 ```
 

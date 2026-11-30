@@ -1,11 +1,34 @@
 import { useEffect, useState } from "react";
 import { AFTER_WEAR, SETTING_KEYS, type AfterWear } from "@wardrobe/shared";
 import { api, ApiError, type SetupPreview } from "../api.ts";
-import { getToken, signOut, tokenProfile } from "../auth.ts";
+import { getToken, signOut, signOutEverywhere, tokenProfile } from "../auth.ts";
 import { Banner, Icon } from "../components.tsx";
 import { APP_VERSION } from "../config.ts";
 import { AFTER_WEAR_LABEL, formatInstant, formatLocalDate, relativeAgo } from "../format.ts";
 import { makeOp, refresh, runOp, toast, useApp } from "../store.ts";
+
+/** Cancels the stay-signed-in pass on every device, this one included. */
+function SignOutEverywhere() {
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      className="btn quiet"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await signOutEverywhere();
+        } catch (e) {
+          toast({ kind: "error", text: `Not signed out: ${e instanceof Error ? e.message : "try again."}` });
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {busy ? "Signing out…" : "Sign out everywhere"}
+    </button>
+  );
+}
 
 export function Settings() {
   const { data, loadedAt, token } = useApp();
@@ -27,6 +50,7 @@ export function Settings() {
             Sign out
           </button>
         </div>
+        <SignOutEverywhere />
         </div>
       </section>
 

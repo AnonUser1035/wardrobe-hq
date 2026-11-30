@@ -43,6 +43,10 @@ export const api = {
   state: (token: string, localDate: string) => request<StateResponse>(`/api/state?localDate=${encodeURIComponent(localDate)}`, token),
   op: (token: string, op: OperationRequest, localDate: string) =>
     request<OperationResponse>(`/api/ops?localDate=${encodeURIComponent(localDate)}`, token, { method: "POST", body: op }),
+  /** Swap a Google ID token for the Worker's 90-day pass, or renew a pass. */
+  session: (token: string) => request<{ token: string; expiresAtUtc: string }>("/api/session", token, { method: "POST", body: {} }),
+  /** Sign out everywhere: every pass issued until now stops working. */
+  revokeSessions: (token: string) => request<{ ok: boolean }>("/api/session/revoke", token, { method: "POST", body: {} }),
   whoami: (token: string) => request<{ sub: string; email: string | null; ownerConfigured: boolean; authorized: boolean }>("/api/whoami", token),
   importBatch: (token: string, batch: BatchImport | unknown, dryRun: boolean) =>
     request<{ ok: boolean; batchId: string; candidates: number; insights: number; dryRun: boolean }>(`/api/batches/import${dryRun ? "?dryRun=1" : ""}`, token, { method: "POST", body: batch }),

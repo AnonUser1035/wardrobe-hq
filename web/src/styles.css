@@ -322,6 +322,11 @@ button {
   font-weight: 500;
   color: var(--ink-2);
 }
+/* A quiet action under a row of buttons sits at the text edge, not stretched. */
+.settings-section > .btn.quiet {
+  align-self: flex-start;
+  margin-left: -6px;
+}
 .btn.small {
   min-height: 36px;
   padding: 0 12px;

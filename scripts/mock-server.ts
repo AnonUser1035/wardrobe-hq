@@ -37,6 +37,7 @@ const app = () =>
       allowedOrigins: ["http://localhost:5173", "http://localhost:5174", "http://127.0.0.1:5173", "http://localhost:4173"],
       allowTestSources: true,
       version: "mock",
+      sessionSecret: "mock-session-secret-for-local-tests-only",
     },
     verify: async (t) => {
       if (t !== TOKEN) throw new AuthError(t ? "invalid" : "missing");
