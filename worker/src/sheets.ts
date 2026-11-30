@@ -34,7 +34,9 @@ export class GoogleSheetsClient implements SheetsClient {
   constructor(
     private readonly spreadsheetId: string,
     private readonly getAccessToken: () => Promise<string>,
-    private readonly fetchImpl: typeof fetch = fetch,
+    // Wrapped so fetch is never invoked with this client as `this`: the Workers
+    // runtime throws "Illegal invocation" for a detached fetch called as a method.
+    private readonly fetchImpl: typeof fetch = (input, init) => fetch(input, init),
   ) {}
 
   private async call(path: string, init: RequestInit = {}): Promise<unknown> {
